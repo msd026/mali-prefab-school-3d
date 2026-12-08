@@ -32,23 +32,40 @@ export function createHUD({
   controller,
   costData,
   materialSpecs,
+  maliMaterialSpecs,
+  initialBuildSystem = 'mali',
   rooms = [],
   teleports = [],
   floorLevels = [],
   onFloorCutaway,
+  onBuildSystemChange,
   onXRayToggle,
   onTeleport
 }) {
   const root = document.createElement('div');
   root.className = 'hud-root';
 
+  let activeBuildSystem = initialBuildSystem === 'prefab' ? 'prefab' : 'mali';
   let activeFloorCutaway = 'ALL'; // 'ALL' | 'R3' | 'R2' | 'R1' | 'REZ'
   let isXRay = false;
   let isCutawayMode = false;
   let activeTeleportId = teleports[0]?.id || null;
   let selectedTierId = costData?.scenarios?.[1]?.id || costData?.scenarios?.[0]?.id || 'standard';
+  let selectedMaliTierId = costData?.maliScenarios?.[1]?.id || costData?.maliScenarios?.[0]?.id || 'mali-hybrid';
+  let activeModalTab = activeBuildSystem === 'mali' ? 'mali' : 'prefab';
+  let lastInspectedKey = null;
   let minimapClickedRoom = null;
   let lastBadgeKey = '';
+
+  const finDefaults = costData?.financingPlan?.defaults || {
+    budgetUSD: 1180000,
+    downPct: 25,
+    annualRatePct: 12,
+    termYears: 10,
+    tuitionPerStudentUSD: 660,
+    netMarginPct: 35
+  };
+  const simState = { ...finDefaults };
 
   // ---- TOP BAR ----
   const topbar = document.createElement('header');
@@ -57,11 +74,15 @@ export function createHUD({
     <div class="brand-block">
       <div class="brand-badge"></div>
       <div>
-        <div class="brand-title">École Modulaire R+3 — Mali (1,500 m²)</div>
-        <div class="brand-subtitle">Acier Préfabriqué Q355B · 23 Classes · Gymnase 400 m² · Solaire PV</div>
+        <div class="brand-title">École R+3 — Bamako, Mali (1 500 m²)</div>
+        <div class="brand-subtitle" data-el="brand-subtitle"></div>
       </div>
     </div>
     <div class="topbar-controls">
+      <div class="seg-group system-group" data-group="build-system" title="Basculer entre construction locale Mali et Préfabriqué Chine">
+        <button class="hud-btn ${activeBuildSystem === 'mali' ? 'active' : ''}" data-system="mali">🇲🇱 Béton Mali</button>
+        <button class="hud-btn ${activeBuildSystem === 'prefab' ? 'active' : ''}" data-system="prefab">🇨🇳 Préfab Chine</button>
+      </div>
       <div class="seg-group" data-group="mode">
         <button class="hud-btn" data-mode="walk">Walk Inside</button>
         <button class="hud-btn active" data-mode="orbit">Orbit</button>
@@ -74,12 +95,30 @@ export function createHUD({
         <button class="hud-btn" data-floor="R1">R1</button>
         <button class="hud-btn" data-floor="REZ">REZ</button>
       </div>
-      <button class="hud-btn pill" data-action="xray">X-Ray Prefab</button>
-      <button class="hud-btn pill" data-action="lock-mouse" title="Verrouiller la souris en mode Walk (touche L)">Lock Mouse</button>
-      <button class="hud-btn cta" data-action="cost-modal">Cost &amp; Feasibility</button>
+      <button class="hud-btn pill" data-action="xray">X-Ray</button>
+      <button class="hud-btn pill hide-mobile" data-action="lock-mouse" title="Verrouiller la souris en mode Walk (touche L)">Lock Mouse</button>
+      <button class="hud-btn cta" data-action="cost-modal">💰 Coûts &amp; Financement</button>
+      <button class="hud-btn pill" data-action="guide" title="Guide rapide d'utilisation">?</button>
     </div>
   `;
   root.appendChild(topbar);
+
+  // ---- QUICK GUIDE POPOVER ----
+  const guideCard = document.createElement('div');
+  guideCard.className = 'hud-panel guide-popover hidden';
+  guideCard.innerHTML = `
+    <div class="guide-header">
+      <div class="guide-title">Guide Rapide — Comment explorer votre projet</div>
+      <button class="inspector-close" type="button" data-action="close-guide" title="Fermer">&times;</button>
+    </div>
+    <ol class="guide-steps">
+      <li><strong>Comparer en 3D :</strong> Utilisez <em>🇲🇱 Béton Mali</em> vs <em>🇨🇳 Préfab Chine</em> en haut pour voir les deux façades et matériaux, puis cliquez sur n'importe quel mur/poutre pour voir son prix au Mali.</li>
+      <li><strong>Visiter l'intérieur :</strong> Touchez un bouton rapide en bas (<em>Allée Centrale</em>, <em>Salle de sport</em>, <em>Classe S3</em>) ou passez en mode <em>Walk Inside</em> (touches/flèches ou pavé directionnel).</li>
+      <li><strong>Voir les étages :</strong> Cliquez sur <em>Cutaway</em> ou <em>R3 / R2 / R1 / REZ</em> pour ouvrir le bâtiment étage par étage, et <em>X-Ray</em> pour voir la charpente et les treillis 20 m.</li>
+      <li><strong>Simuler un financement :</strong> Ouvrez <em>💰 Coûts &amp; Financement</em> → onglet <em>🏦 Financement au Mali</em> pour simuler un prêt bancaire selon l'apport et comparer les options.</li>
+    </ol>
+  `;
+  root.appendChild(guideCard);
 
   // ---- BOTTOM BAR GRID ----
   const bottom = document.createElement('div');
@@ -94,12 +133,12 @@ export function createHUD({
   inspectorCard.innerHTML = `
     <div class="inspector-header">
       <div>
-        <div class="inspector-kicker">Inspecteur Matériau Préfab</div>
+        <div class="inspector-kicker" data-el="insp-kicker">Inspecteur Matériau</div>
         <div class="inspector-title" data-el="insp-name"></div>
       </div>
       <button class="inspector-close" type="button" title="Fermer">&times;</button>
     </div>
-    <div class="inspector-row"><strong>Spéc. Chine :</strong> <span data-el="insp-spec"></span></div>
+    <div class="inspector-row"><strong>Spécification :</strong> <span data-el="insp-spec"></span></div>
     <div class="inspector-row"><strong>Dimensions :</strong> <span data-el="insp-dim"></span></div>
     <div class="inspector-row"><strong>Thermique / Acoustique :</strong> <span data-el="insp-ta"></span></div>
     <div class="inspector-row"><strong>Usage :</strong> <span data-el="insp-usage"></span></div>
@@ -175,13 +214,19 @@ export function createHUD({
   const modalBackdrop = document.createElement('div');
   modalBackdrop.className = 'modal-backdrop hidden';
   modalBackdrop.innerHTML = `
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-label="Étude de Coût & Faisabilité Mali">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-label="Coûts, Comparatif & Financement Mali">
       <div class="modal-header">
         <div>
-          <div class="modal-title">Étude de Coût &amp; Faisabilité — École Modulaire R+3 Mali</div>
+          <div class="modal-title">Coûts, Comparatif &amp; Plan de Financement — École R+3 Mali</div>
           <div class="modal-subtitle" data-el="modal-rate-note"></div>
         </div>
         <button class="hud-btn pill" data-action="close-modal">Fermer ✕</button>
+      </div>
+      <div class="modal-tabs" role="tablist">
+        <button type="button" class="modal-tab" data-modal-tab="mali">🇲🇱 Option Mali (Recommandée)</button>
+        <button type="button" class="modal-tab" data-modal-tab="prefab">🇨🇳 Préfab Chine</button>
+        <button type="button" class="modal-tab" data-modal-tab="compare">⚖️ Comparer Mali vs Chine</button>
+        <button type="button" class="modal-tab" data-modal-tab="financing">🏦 Financement au Mali</button>
       </div>
       <div class="modal-body" data-el="modal-body"></div>
     </div>
@@ -190,16 +235,21 @@ export function createHUD({
   document.body.appendChild(root);
 
   // Cache DOM refs
+  const brandSubtitleEl = topbar.querySelector('[data-el="brand-subtitle"]');
+  const systemButtons = topbar.querySelectorAll('[data-system]');
   const modeButtons = topbar.querySelectorAll('[data-mode]');
   const floorButtons = topbar.querySelectorAll('[data-floor]');
   const xrayBtn = topbar.querySelector('[data-action="xray"]');
   const lockMouseBtn = topbar.querySelector('[data-action="lock-mouse"]');
   const costModalBtn = topbar.querySelector('[data-action="cost-modal"]');
+  const guideBtn = topbar.querySelector('[data-action="guide"]');
+  const closeGuideBtn = guideCard.querySelector('[data-action="close-guide"]');
 
   const floorTagEl = locationCard.querySelector('[data-el="floor-tag"]');
   const roomNameEl = locationCard.querySelector('[data-el="room-name"]');
   const controlHintEl = locationCard.querySelector('[data-el="control-hint"]');
 
+  const inspKickerEl = inspectorCard.querySelector('[data-el="insp-kicker"]');
   const inspNameEl = inspectorCard.querySelector('[data-el="insp-name"]');
   const inspSpecEl = inspectorCard.querySelector('[data-el="insp-spec"]');
   const inspDimEl = inspectorCard.querySelector('[data-el="insp-dim"]');
@@ -213,9 +263,26 @@ export function createHUD({
   const miniFloorEl = minimapCard.querySelector('[data-el="mini-floor"]');
   const miniSelectedEl = minimapCard.querySelector('[data-el="mini-selected"]');
 
+  const modalTabButtons = modalBackdrop.querySelectorAll('[data-modal-tab]');
   const modalBodyEl = modalBackdrop.querySelector('[data-el="modal-body"]');
   const modalRateNoteEl = modalBackdrop.querySelector('[data-el="modal-rate-note"]');
   const closeModalBtn = modalBackdrop.querySelector('[data-action="close-modal"]');
+
+  function syncBuildSystemUI() {
+    systemButtons.forEach((b) => {
+      b.classList.toggle('active', b.dataset.system === activeBuildSystem);
+    });
+    if (brandSubtitleEl) {
+      brandSubtitleEl.textContent =
+        activeBuildSystem === 'mali'
+          ? 'Béton Armé Mali + Gymnase Acier · ~$1.18M (714M FCFA) · 13–15 mois'
+          : 'Acier Préfabriqué Chine Q355B · ~$1.60M (968M FCFA) · 8–9 mois';
+    }
+    if (lastInspectedKey && !inspectorCard.classList.contains('hidden')) {
+      showMaterialInspector(lastInspectedKey);
+    }
+  }
+  syncBuildSystemUI();
 
   // ---- SYNC HELPERS ----
   function syncModeButtons(mode) {
@@ -241,130 +308,450 @@ export function createHUD({
     syncModeButtons(controller.mode);
   }
 
+  function calcLoanMetrics() {
+    const usdToXof = costData?.currencyRates?.usdToXof || 605;
+    const budget = Math.max(400000, Number(simState.budgetUSD) || 1180000);
+    const downPct = Math.min(60, Math.max(10, Number(simState.downPct) || 25));
+    const cashDown = Math.round(budget * (downPct / 100));
+    const loanUSD = Math.max(0, budget - cashDown);
+    const monthlyRate = (Number(simState.annualRatePct) || 12) / 100 / 12;
+    const nMonths = Math.max(12, (Number(simState.termYears) || 10) * 12);
+
+    const monthlyPaymentUSD =
+      loanUSD === 0
+        ? 0
+        : monthlyRate === 0
+          ? loanUSD / nMonths
+          : (loanUSD * (monthlyRate * Math.pow(1 + monthlyRate, nMonths))) /
+            (Math.pow(1 + monthlyRate, nMonths) - 1);
+
+    const annualDebtServiceUSD = monthlyPaymentUSD * 12;
+    const annualTuitionNetPerStudent =
+      (Number(simState.tuitionPerStudentUSD) || 660) * ((Number(simState.netMarginPct) || 35) / 100);
+    const studentsNeeded = Math.ceil(annualDebtServiceUSD / Math.max(100, annualTuitionNetPerStudent));
+
+    return {
+      usdToXof,
+      budget,
+      downPct,
+      cashDown,
+      loanUSD,
+      monthlyPaymentUSD,
+      monthlyPaymentXOF: monthlyPaymentUSD * usdToXof,
+      annualDebtServiceUSD,
+      studentsNeeded
+    };
+  }
+
+  function updateSimulatorOutputs() {
+    const outLoanEl = modalBodyEl.querySelector('[data-sim-out="loan"]');
+    if (!outLoanEl) return;
+    const m = calcLoanMetrics();
+
+    const setVal = (key, text) => {
+      const el = modalBodyEl.querySelector(`[data-sim-out="${key}"]`);
+      if (el) el.textContent = text;
+    };
+    setVal('budget-val', `${fmtUSD(m.budget)} (${fmtXOF(m.budget * m.usdToXof)})`);
+    setVal('down-val', `${m.downPct} % (${fmtUSD(m.cashDown)})`);
+    setVal('rate-val', `${Number(simState.annualRatePct).toFixed(1)} % / an`);
+    setVal('term-val', `${simState.termYears} ans`);
+
+    setVal('down-amount', `${fmtUSD(m.cashDown)} · ${fmtXOF(m.cashDown * m.usdToXof)}`);
+    setVal('loan', `${fmtUSD(m.loanUSD)} · ${fmtXOF(m.loanUSD * m.usdToXof)}`);
+    setVal('monthly', `${fmtUSD(m.monthlyPaymentUSD)} / mois · ${fmtXOF(m.monthlyPaymentXOF)}`);
+    setVal('annual', `${fmtUSD(m.annualDebtServiceUSD)} / an · ${fmtXOF(m.annualDebtServiceUSD * m.usdToXof)}`);
+    setVal('students', `~${m.studentsNeeded} élèves/an (sur 920 places max)`);
+  }
+
   function renderCostModal() {
     if (!costData) return;
     modalRateNoteEl.textContent = costData.currencyRates?.rateDateNote || '';
 
-    const metrics = costData.projectMetrics || {};
-    const scenarios = costData.scenarios || [];
-    const activeScenario = scenarios.find((s) => s.id === selectedTierId) || scenarios[0];
-    const logistics = costData.containerLogistics || {};
-    const comp = costData.comparisonConcreteVsPrefab || {};
-    const advisories = costData.engineeringAdvisories || [];
+    modalTabButtons.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.modalTab === activeModalTab);
+    });
 
-    modalBodyEl.innerHTML = `
+    const metrics = costData.projectMetrics || {};
+    const kpiHeader = `
       <div class="kpi-strip">
         <div class="kpi-box"><div class="kpi-label">Parcelle Totale</div><div class="kpi-value">${(metrics.plotAreaM2 || 1500).toLocaleString('fr-FR')} m²</div></div>
         <div class="kpi-box"><div class="kpi-label">Emprise RDC</div><div class="kpi-value">${(metrics.footprintM2 || 1000).toLocaleString('fr-FR')} m²</div></div>
-        <div class="kpi-box"><div class="kpi-label">Surface Brute (SHOB R+3)</div><div class="kpi-value">${(metrics.grossFloorAreaM2 || 4000).toLocaleString('fr-FR')} m²</div></div>
+        <div class="kpi-box"><div class="kpi-label">Bâtiment R+3</div><div class="kpi-value">${(metrics.grossFloorAreaM2 || 4000).toLocaleString('fr-FR')} m²</div></div>
         <div class="kpi-box"><div class="kpi-label">Salles de Classe</div><div class="kpi-value">${metrics.classroomsCount || 23} (+ Gymnase)</div></div>
-        <div class="kpi-box"><div class="kpi-label">Capacité Estimée</div><div class="kpi-value">${metrics.estimatedStudentCapacity || 920} élèves</div></div>
-      </div>
-
-      <div>
-        <div class="modal-section-title">1. Choix du Scénario Budgétaire (3 Niveaux)</div>
-        <div class="tier-tabs">
-          ${scenarios
-            .map(
-              (sc) => `
-            <button type="button" class="tier-card ${sc.id === activeScenario?.id ? 'active' : ''}" data-tier-id="${esc(sc.id)}">
-              <div class="tier-top">
-                <span class="tier-name">${esc(sc.name)}</span>
-                <span class="tier-badge">${esc(sc.badge)}</span>
-              </div>
-              <div class="tier-price">${fmtUSD(sc.totalUSD)} <span style="font-size:12px;font-weight:500;color:#94a3b8;">(${esc(sc.costPerM2USD)} $/m²)</span></div>
-              <div class="tier-xof">${fmtXOF(sc.totalXOF)}</div>
-              <div class="tier-desc">${esc(sc.description)}</div>
-            </button>
-          `
-            )
-            .join('')}
-        </div>
-      </div>
-
-      <div>
-        <div class="modal-section-title">2. Décomposition des Coûts — ${esc(activeScenario?.name)}</div>
-        <div class="breakdown-list">
-          ${(activeScenario?.breakdown || [])
-            .map(
-              (item) => `
-            <div class="breakdown-item">
-              <div class="breakdown-head">
-                <span>${esc(item.label)} (${esc(item.pct)}%)</span>
-                <span class="breakdown-amounts">${fmtUSD(item.usd)} · ${fmtXOF(item.xof)}</span>
-              </div>
-              <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, Number(item.pct) || 0)}%"></div></div>
-              <div class="breakdown-note">${esc(item.notes)}</div>
-            </div>
-          `
-            )
-            .join('')}
-        </div>
-      </div>
-
-      <div class="two-col-grid">
-        <div class="info-card">
-          <div class="modal-section-title">3. Logistique Conteneurs Chine → Bamako</div>
-          <ul class="info-list">
-            <li><strong>Volume expédié :</strong> ${esc(logistics.containers40HQ)} × conteneurs 40'HQ (~${esc(logistics.estimatedSteelTons)} t acier/bac, ${esc(logistics.estimatedPanelM2)} m² panneaux)</li>
-            <li><strong>Corridor :</strong> ${esc(logistics.route)}</li>
-            <li><strong>Fret maritime (Chine → Port) :</strong> ${fmtUSD(logistics.oceanFreightPerContainerUSD)} / 40'HQ</li>
-            <li><strong>Transit &amp; Camionnage (Port → Bamako) :</strong> ${fmtUSD(logistics.overlandTruckingPerContainerUSD)} / 40'HQ</li>
-            <li><strong>Total Logistique (Standard) :</strong> ${fmtUSD(logistics.totalLogisticsUSD)} · Délai transit : ~${esc(logistics.leadTimeWeeks)} semaines</li>
-          </ul>
-        </div>
-
-        <div class="info-card">
-          <div class="modal-section-title">4. Comparatif Préfab Acier vs. Béton Local</div>
-          <table class="compare-table">
-            <thead>
-              <tr><th>Critère</th><th>Préfab Acier Q355B</th><th>Béton Armé Local</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>Délai global</td><td><strong>~${esc(comp.prefabMonths)} mois</strong></td><td>~${esc(comp.concreteMonths)} mois</td></tr>
-              <tr><td>Budget estimé (4 000 m²)</td><td><strong>${fmtUSD(comp.prefabCostUSD)}</strong></td><td>${fmtUSD(comp.concreteCostUSD)}</td></tr>
-              <tr><td>Portée Gymnase 20 m</td><td>Treillis Warren CNC</td><td>Précontraint complexe</td></tr>
-              <tr><td>Chantier 1 500 m²</td><td>Sec, propre, grue</td><td>Coffrage lourd &amp; bruit</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div>
-        <div class="modal-section-title">5. Recommandations Techniques Critiques (Climat &amp; Structure Mali)</div>
-        <div class="advisory-list">
-          ${advisories
-            .map((adv) => {
-              const sevClass =
-                adv.severity === 'critical'
-                  ? 'sev-critical'
-                  : adv.severity === 'high'
-                    ? 'sev-high'
-                    : 'sev-medium';
-              return `
-              <div class="advisory-card">
-                <div class="advisory-head">
-                  <span class="sev-pill ${sevClass}">${esc(adv.severity)}</span>
-                  <span class="advisory-title">${esc(adv.title)}</span>
-                </div>
-                <div class="advisory-detail">${esc(adv.detail)}</div>
-              </div>
-            `;
-            })
-            .join('')}
-        </div>
+        <div class="kpi-box"><div class="kpi-label">Capacité Max</div><div class="kpi-value">${metrics.estimatedStudentCapacity || 920} élèves</div></div>
       </div>
     `;
 
-    modalBodyEl.querySelectorAll('[data-tier-id]').forEach((btn) => {
+    if (activeModalTab === 'mali') {
+      const maliScenarios = costData.maliScenarios || [];
+      const activeMali = maliScenarios.find((s) => s.id === selectedMaliTierId) || maliScenarios[1] || maliScenarios[0];
+      const rates = costData.bamakoUnitRates || [];
+
+      modalBodyEl.innerHTML = `
+        ${kpiHeader}
+        <div class="callout-banner">
+          <div>
+            <strong>Option construite au Mali (Recommandée pour le financement bancaire) :</strong>
+            Le béton armé local + maçonnerie à Bamako coûte <strong>~$300k–$420k de moins</strong> que le tout-préfabriqué chinois, évite les ~44 % de douanes HS 9406 et se débloque facilement par tranches auprès des banques maliennes.
+          </div>
+          <button type="button" class="hud-btn cta" data-jump-sim="${esc(activeMali?.totalUSD)}">Simuler ce prêt →</button>
+        </div>
+
+        <div>
+          <div class="modal-section-title">1. Choix de la Formule Locale Mali (3 Options Claires)</div>
+          <div class="tier-tabs">
+            ${maliScenarios
+              .map(
+                (sc) => `
+              <button type="button" class="tier-card ${sc.id === activeMali?.id ? 'active' : ''}" data-mali-tier-id="${esc(sc.id)}">
+                <div class="tier-top">
+                  <span class="tier-name">${esc(sc.name)}</span>
+                  <span class="tier-badge">${esc(sc.badge)}</span>
+                </div>
+                <div class="tier-price">${fmtUSD(sc.totalUSD)} <span style="font-size:12px;font-weight:500;color:#94a3b8;">(${esc(sc.costPerM2USD)} $/m²)</span></div>
+                <div class="tier-xof">${fmtXOF(sc.totalXOF)} · ~${esc(sc.buildMonths)} mois</div>
+                <div class="tier-desc">${esc(sc.description)}</div>
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="info-card">
+            <div class="modal-section-title">2. Pourquoi choisir « ${esc(activeMali?.name)} »</div>
+            <ul class="info-list">
+              <li><strong>Importations requises :</strong> ${esc(activeMali?.importContainers)}</li>
+              <li><strong>Délai estimé :</strong> ~${esc(activeMali?.buildMonths)} mois</li>
+              ${(activeMali?.highlights || []).map((h) => `<li>✔ ${esc(h)}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="info-card">
+            <div class="modal-section-title">3. Prix Moyens Constatés à Bamako (2025–2026)</div>
+            <table class="compare-table">
+              <thead><tr><th>Poste Local</th><th>FCFA</th><th>USD</th></tr></thead>
+              <tbody>
+                ${rates.map((r) => `<tr><td>${esc(r.item)}</td><td><strong>${esc(r.rateXOF)}</strong></td><td>${esc(r.rateUSD)}</td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <div class="modal-section-title">4. Détail du Budget — ${esc(activeMali?.name)}</div>
+          <div class="breakdown-list">
+            ${(activeMali?.breakdown || [])
+              .map(
+                (item) => `
+              <div class="breakdown-item">
+                <div class="breakdown-head">
+                  <span>${esc(item.label)} (${esc(item.pct)}%)</span>
+                  <span class="breakdown-amounts">${fmtUSD(item.usd)} · ${fmtXOF(item.xof)}</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, Number(item.pct) || 0)}%"></div></div>
+                <div class="breakdown-note">${esc(item.notes)}</div>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+      `;
+
+      modalBodyEl.querySelectorAll('[data-mali-tier-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedMaliTierId = btn.dataset.maliTierId;
+          renderCostModal();
+        });
+      });
+    } else if (activeModalTab === 'prefab') {
+      const scenarios = costData.scenarios || [];
+      const activeScenario = scenarios.find((s) => s.id === selectedTierId) || scenarios[0];
+      const logistics = costData.containerLogistics || {};
+      const advisories = costData.engineeringAdvisories || [];
+
+      modalBodyEl.innerHTML = `
+        ${kpiHeader}
+        <div class="callout-banner">
+          <div>
+            <strong>Option Préfabriqué Chine :</strong> Livre l'école ~6–8 mois plus vite (une rentrée scolaire d'avance), mais exige d'obtenir l'<strong>exonération douanière API-Mali</strong> sinon les droits HS 9406 (+44 %) font grimper la facture à ~$1,87M.
+          </div>
+          <button type="button" class="hud-btn cta" data-jump-sim="${esc(activeScenario?.totalUSD)}">Simuler ce prêt →</button>
+        </div>
+
+        <div>
+          <div class="modal-section-title">1. Choix du Scénario Préfabriqué Chine (3 Niveaux)</div>
+          <div class="tier-tabs">
+            ${scenarios
+              .map(
+                (sc) => `
+              <button type="button" class="tier-card ${sc.id === activeScenario?.id ? 'active' : ''}" data-tier-id="${esc(sc.id)}">
+                <div class="tier-top">
+                  <span class="tier-name">${esc(sc.name)}</span>
+                  <span class="tier-badge">${esc(sc.badge)}</span>
+                </div>
+                <div class="tier-price">${fmtUSD(sc.totalUSD)} <span style="font-size:12px;font-weight:500;color:#94a3b8;">(${esc(sc.costPerM2USD)} $/m²)</span></div>
+                <div class="tier-xof">${fmtXOF(sc.totalXOF)}</div>
+                <div class="tier-desc">${esc(sc.description)}</div>
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+
+        <div>
+          <div class="modal-section-title">2. Décomposition des Coûts — ${esc(activeScenario?.name)}</div>
+          <div class="breakdown-list">
+            ${(activeScenario?.breakdown || [])
+              .map(
+                (item) => `
+              <div class="breakdown-item">
+                <div class="breakdown-head">
+                  <span>${esc(item.label)} (${esc(item.pct)}%)</span>
+                  <span class="breakdown-amounts">${fmtUSD(item.usd)} · ${fmtXOF(item.xof)}</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, Number(item.pct) || 0)}%"></div></div>
+                <div class="breakdown-note">${esc(item.notes)}</div>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="info-card">
+            <div class="modal-section-title">3. Logistique Conteneurs Chine → Bamako</div>
+            <ul class="info-list">
+              <li><strong>Volume expédié :</strong> ${esc(logistics.containers40HQ)} × conteneurs 40'HQ (~${esc(logistics.estimatedSteelTons)} t acier/bac, ${esc(logistics.estimatedPanelM2)} m² panneaux)</li>
+              <li><strong>Corridor :</strong> ${esc(logistics.route)}</li>
+              <li><strong>Fret maritime + Route Bamako :</strong> ${fmtUSD(logistics.oceanFreightPerContainerUSD)} + ${fmtUSD(logistics.overlandTruckingPerContainerUSD)} / 40'HQ</li>
+              <li><strong>Total Logistique (Standard) :</strong> ${fmtUSD(logistics.totalLogisticsUSD)} · ~${esc(logistics.leadTimeWeeks)} sem. transit</li>
+            </ul>
+          </div>
+
+          <div class="info-card">
+            <div class="modal-section-title">4. Exigences Techniques Climat Mali</div>
+            <div class="advisory-list">
+              ${advisories
+                .slice(0, 3)
+                .map((adv) => {
+                  const sevClass =
+                    adv.severity === 'critical' ? 'sev-critical' : adv.severity === 'high' ? 'sev-high' : 'sev-medium';
+                  return `
+                  <div class="advisory-card">
+                    <div class="advisory-head">
+                      <span class="sev-pill ${sevClass}">${esc(adv.severity)}</span>
+                      <span class="advisory-title">${esc(adv.title)}</span>
+                    </div>
+                    <div class="advisory-detail">${esc(adv.detail)}</div>
+                  </div>
+                `;
+                })
+                .join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      modalBodyEl.querySelectorAll('[data-tier-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedTierId = btn.dataset.tierId;
+          renderCostModal();
+        });
+      });
+    } else if (activeModalTab === 'compare') {
+      const matrix = costData.comparisonMatrix || [];
+      modalBodyEl.innerHTML = `
+        ${kpiHeader}
+        <div class="info-card">
+          <div class="modal-section-title">Tableau Comparatif Direct — Quel système choisir à Bamako ?</div>
+          <table class="compare-table compare-matrix">
+            <thead>
+              <tr>
+                <th>Critère Décisif</th>
+                <th>🇲🇱 Hybride Mali ⭐ ($1.18M)</th>
+                <th>🇲🇱 100 % Béton Mali ($1.28M)</th>
+                <th>🇨🇳 Préfab Chine ($1.60M)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${matrix
+                .map(
+                  (row) => `
+                <tr>
+                  <td><strong>${esc(row.criterion)}</strong></td>
+                  <td class="col-highlight">${esc(row.maliHybrid)}</td>
+                  <td>${esc(row.maliConcrete)}</td>
+                  <td>${esc(row.chinaPrefab)}</td>
+                </tr>
+              `
+                )
+                .join('')}
+            </tbody>
+          </table>
+          <div class="matrix-footnote">* Si l'exonération douanière API-Mali (HS 9406) n'est pas obtenue, le Préfab Chine monte à ~$1,87M (+44,3 % droits & TVA sur CIF).</div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="info-card">
+            <div class="modal-section-title">Choisissez 🇲🇱 Hybride Mali (ou Phase 1) si…</div>
+            <ul class="info-list">
+              <li>✔ Vous souhaitez un <strong>financement bancaire progressif</strong> adapté aux banques maliennes.</li>
+              <li>✔ Vous voulez payer les travaux en <strong>FCFA par tranches vérifiées</strong> au fur et à mesure.</li>
+              <li>✔ Vous voulez une école fraîche à 42 °C, silencieuse et réparable localement pendant 50 ans.</li>
+            </ul>
+          </div>
+          <div class="info-card">
+            <div class="modal-section-title">Choisissez 🇨🇳 Préfab Chine si…</div>
+            <ul class="info-list">
+              <li>✔ Vous avez déjà sécurisé un <strong>Arrêté d'exonération douanière API-Mali</strong>.</li>
+              <li>✔ Ouvrir <strong>10 mois plus tôt</strong> (1 année de scolarité supplémentaire) compense le surcoût de ~$420k.</li>
+              <li>✔ Vous disposez de capitaux ou d'un partenaire pour couvrir le paiement avant expédition (LC).</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    } else if (activeModalTab === 'financing') {
+      const fp = costData.financingPlan || {};
+      const requirements = fp.requirements || [];
+      const presets = fp.presets || [];
+      const banks = fp.banks || [];
+      const steps = fp.roadmapSteps || [];
+      const m = calcLoanMetrics();
+
+      modalBodyEl.innerHTML = `
+        <div class="callout-banner">
+          <div>
+            <strong>${esc(fp.title || 'Financement Bancaire au Mali')} :</strong>
+            Simulez votre plan de financement scolaire selon l'option constructive retenue, votre apport personnel et les conditions usuelles des banques de l'UEMOA / Mali.
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="info-card">
+            <div class="modal-section-title">1. Simulateur de Prêt Bancaire Mali (Indicatif)</div>
+            <div class="preset-row">
+              ${presets
+                .map(
+                  (p) => `
+                <button type="button" class="hud-btn pill ${simState.budgetUSD === p.budgetUSD ? 'active' : ''}" data-sim-preset="${esc(p.id)}">${esc(p.label)}</button>
+              `
+                )
+                .join('')}
+            </div>
+
+            <div class="sim-controls">
+              <label class="sim-slider">
+                <div class="sim-label-row"><span>Coût Total Projet</span><strong data-sim-out="budget-val">${fmtUSD(m.budget)}</strong></div>
+                <input type="range" min="600000" max="2000000" step="25000" value="${m.budget}" data-sim-input="budgetUSD" />
+              </label>
+              <label class="sim-slider">
+                <div class="sim-label-row"><span>Apport Personnel (%)</span><strong data-sim-out="down-val">${m.downPct} %</strong></div>
+                <input type="range" min="15" max="50" step="5" value="${m.downPct}" data-sim-input="downPct" />
+              </label>
+              <div class="sim-two-sliders">
+                <label class="sim-slider">
+                  <div class="sim-label-row"><span>Taux Banque Mali</span><strong data-sim-out="rate-val">${Number(simState.annualRatePct).toFixed(1)} % / an</strong></div>
+                  <input type="range" min="8" max="15" step="0.5" value="${simState.annualRatePct}" data-sim-input="annualRatePct" />
+                </label>
+                <label class="sim-slider">
+                  <div class="sim-label-row"><span>Durée du Prêt</span><strong data-sim-out="term-val">${simState.termYears} ans</strong></div>
+                  <input type="range" min="5" max="15" step="1" value="${simState.termYears}" data-sim-input="termYears" />
+                </label>
+              </div>
+            </div>
+
+            <div class="sim-results">
+              <div class="sim-result-row"><span>Apport personnel requis</span><strong data-sim-out="down-amount"></strong></div>
+              <div class="sim-result-row"><span>Montant du prêt bancaire</span><strong data-sim-out="loan"></strong></div>
+              <div class="sim-result-row"><span>Mensualité estimée</span><strong data-sim-out="monthly"></strong></div>
+              <div class="sim-result-row"><span>Charge annuelle de dette</span><strong data-sim-out="annual"></strong></div>
+              <div class="sim-result-row"><span>Point mort scolarités (~400k FCFA/an, marge 35 %)</span><strong data-sim-out="students"></strong></div>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="modal-section-title">2. Exigences Clés des Banques au Mali</div>
+            <ul class="info-list">
+              ${requirements
+                .map(
+                  (req) => `
+                <li><strong>${esc(req.label)} :</strong> ${esc(req.detail)}</li>
+              `
+                )
+                .join('')}
+            </ul>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="info-card">
+            <div class="modal-section-title">3. Feuille de Route de Préparation (4 Étapes)</div>
+            <div class="roadmap-list">
+              ${steps
+                .map(
+                  (st) => `
+                <div class="roadmap-step">
+                  <span class="roadmap-window">${esc(st.window)}</span>
+                  <div>
+                    <div class="roadmap-title">${esc(st.title)}</div>
+                    <div class="roadmap-detail">${esc(st.detail)}</div>
+                  </div>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="modal-section-title">4. Banques, Fonds de Garantie &amp; Partenaires</div>
+            <ul class="info-list">
+              ${banks.map((b) => `<li><strong>${esc(b.name)} :</strong> ${esc(b.role)}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      `;
+
+      updateSimulatorOutputs();
+
+      modalBodyEl.querySelectorAll('[data-sim-input]').forEach((input) => {
+        input.addEventListener('input', () => {
+          simState[input.dataset.simInput] = Number(input.value);
+          modalBodyEl.querySelectorAll('[data-sim-preset]').forEach((b) => b.classList.remove('active'));
+          updateSimulatorOutputs();
+        });
+      });
+
+      modalBodyEl.querySelectorAll('[data-sim-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = presets.find((p) => p.id === btn.dataset.simPreset);
+          if (!preset) return;
+          simState.budgetUSD = preset.budgetUSD;
+          renderCostModal();
+        });
+      });
+    }
+
+    modalBodyEl.querySelectorAll('[data-jump-sim]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        selectedTierId = btn.dataset.tierId;
+        simState.budgetUSD = Number(btn.dataset.jumpSim) || 1180000;
+        activeModalTab = 'financing';
         renderCostModal();
       });
     });
   }
 
-  function openCostModal() {
+  function openCostModal(tabName) {
+    if (tabName) {
+      activeModalTab = tabName;
+    } else {
+      activeModalTab = activeBuildSystem === 'mali' ? 'mali' : 'prefab';
+    }
     renderCostModal();
     modalBackdrop.classList.remove('hidden');
     controller.exitPointerLock();
@@ -377,6 +764,32 @@ export function createHUD({
   }
 
   // ---- TOPBAR & TELEPORT EVENTS ----
+  systemButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sys = btn.dataset.system === 'prefab' ? 'prefab' : 'mali';
+      if (sys === activeBuildSystem) return;
+      activeBuildSystem = sys;
+      syncBuildSystemUI();
+      if (onBuildSystemChange) onBuildSystemChange(sys);
+    });
+  });
+
+  modalTabButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeModalTab = btn.dataset.modalTab;
+      renderCostModal();
+    });
+  });
+
+  guideBtn.addEventListener('click', () => {
+    guideCard.classList.toggle('hidden');
+    guideBtn.classList.toggle('active', !guideCard.classList.contains('hidden'));
+  });
+
+  closeGuideBtn.addEventListener('click', () => {
+    guideCard.classList.add('hidden');
+    guideBtn.classList.remove('active');
+  });
   modeButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.mode;
@@ -432,7 +845,7 @@ export function createHUD({
     }
   });
 
-  costModalBtn.addEventListener('click', openCostModal);
+  costModalBtn.addEventListener('click', () => openCostModal());
   closeModalBtn.addEventListener('click', closeCostModal);
   modalBackdrop.addEventListener('click', (e) => {
     if (e.target === modalBackdrop) closeCostModal();
@@ -684,8 +1097,15 @@ export function createHUD({
 
   // ---- PUBLIC API ----
   function showMaterialInspector(materialKey) {
-    const spec = materialSpecs?.[materialKey];
+    const activeSpecs =
+      activeBuildSystem === 'mali' && maliMaterialSpecs ? maliMaterialSpecs : materialSpecs;
+    const spec = activeSpecs?.[materialKey] || materialSpecs?.[materialKey];
     if (!spec) return;
+    lastInspectedKey = materialKey;
+    if (inspKickerEl) {
+      inspKickerEl.textContent =
+        activeBuildSystem === 'mali' ? 'Inspecteur Matériau — Option Mali' : 'Inspecteur Matériau — Préfab Chine';
+    }
     inspNameEl.textContent = spec.name || materialKey;
     inspSpecEl.textContent = spec.chineseSpec || '—';
     inspDimEl.textContent = spec.dimensions || '—';

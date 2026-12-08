@@ -758,6 +758,246 @@ body,
   line-height: 1.45;
 }
 
+/* Quick Guide Popover */
+.guide-popover {
+  position: fixed;
+  top: 70px;
+  right: 14px;
+  width: min(440px, calc(100vw - 28px));
+  padding: 13px 15px;
+  z-index: 35;
+  border-left: 3px solid var(--accent-teal);
+  animation: fadeInUp 0.16s ease-out;
+}
+
+.guide-popover.hidden {
+  display: none;
+}
+
+.guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.guide-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #99f6e4;
+}
+
+.guide-steps {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.guide-steps strong {
+  color: var(--text-primary);
+}
+
+/* Modal Tabs & Callout */
+.modal-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  background: rgba(0, 0, 0, 0.25);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+
+.modal-tab {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 7px 13px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.modal-tab:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+}
+
+.modal-tab.active {
+  background: rgba(230, 126, 53, 0.24);
+  border-color: var(--accent-gold);
+  color: #fef3c7;
+}
+
+.callout-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.12), rgba(245, 158, 11, 0.12));
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.compare-matrix .col-highlight {
+  color: #99f6e4;
+  font-weight: 700;
+}
+
+.matrix-footnote {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.tiny-note {
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+/* Interactive Loan Simulator */
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.sim-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sim-two-sliders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sim-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.sim-label-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sim-label-row strong {
+  color: #fde68a;
+}
+
+.sim-slider input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent-gold);
+  cursor: pointer;
+}
+
+.sim-results {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sim-result-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.sim-result-row strong {
+  color: var(--text-primary);
+  text-align: right;
+}
+
+.sim-verdict-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  margin-top: 2px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sev-low {
+  background: rgba(34, 197, 94, 0.22);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.45);
+}
+
+.roadmap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.roadmap-step {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.roadmap-window {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-teal);
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(45, 212, 191, 0.12);
+  text-align: center;
+}
+
+.roadmap-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.roadmap-detail {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  margin-top: 2px;
+}
+
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -779,6 +1019,53 @@ body,
   }
   .tier-tabs,
   .two-col-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .hud-root {
+    padding: 8px;
+  }
+  .hud-topbar {
+    padding: 7px 9px;
+    gap: 6px;
+  }
+  .brand-subtitle,
+  .hide-mobile,
+  .walkpad-card {
+    display: none;
+  }
+  .brand-title {
+    font-size: 12.5px;
+  }
+  .hud-btn {
+    font-size: 11px;
+    padding: 5px 7px;
+  }
+  .teleport-bar {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    width: 100%;
+  }
+  .modal-backdrop {
+    padding: 8px;
+  }
+  .modal-header {
+    padding: 12px 14px;
+  }
+  .modal-title {
+    font-size: 14px;
+  }
+  .modal-tabs {
+    padding: 8px 12px;
+  }
+  .modal-body {
+    padding: 12px 14px 18px;
+  }
+  .sim-two-sliders,
+  .roadmap-step {
     grid-template-columns: 1fr;
   }
 }

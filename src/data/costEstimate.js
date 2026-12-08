@@ -317,4 +317,254 @@ export const COST_DATA = {
         'Avec 50m × 20m implantés sur 55m × 27m, les marges côté VOISIN (2,5m aux extrémités) imposent des façades coupe-feu REI 120 sans vues directes et des noues/caniveaux empêchant tout ruissellement vers les voisins. Les deux voies longitudinales RUE 1 et RUE 2 permettent une boucle à sens unique vitale : RUE 1 dédiée à l\'entrée piétonne/administration et au parking couvert (6–8 véhicules), RUE 2 dédiée à la dépose bus scolaire et à la logistique/secours incendie.',
     },
   ],
+
+  // ================= OPTION MALI (BÉTON ARMÉ LOCAL / HYBRIDE) =================
+  maliScenarios: [
+    {
+      id: 'mali-phase1',
+      name: 'Phase 1 Mali (REZ + R1)',
+      badge: 'Démarrage Prudent',
+      buildMonths: 10,
+      importContainers: '0 × 40\'HQ (100 % local)',
+      description:
+        'Construction 100 % locale à Bamako sur les fondations dimensionnées pour R+3 : ouverture immédiate avec ~12 salles de classe (450 élèves), Administration, Bibliothèque et Parking. Les étages R2/R3 et le gymnase sont financés ensuite par les écolages.',
+      totalUSD: 750000,
+      totalXOF: toXof(750000),
+      costPerM2USD: 375,
+      highlights: [
+        'Déblocage bancaire facile en FCFA par tranches d\'avancement',
+        'Budget initial réduit : permet d\'ouvrir rapidement et d\'autofinancer R2/R3 par les scolarités',
+        'Zéro risque douanier HS 9406 ni attente portuaire Dakar/Abidjan',
+      ],
+      breakdown: buildBreakdown(750000, [
+        {
+          key: 'gros_oeuvre',
+          label: 'Fondations R+3 + Gros Œuvre Béton Armé (REZ + R1 · 2 000 m²)',
+          usd: 345000,
+          notes:
+            'Semelles/radier dimensionnés pour 4 niveaux dès le départ, poteaux/poutres 350 kg/m³, planchers hourdis 16+4 et murs agglos 20/15 cm (~104 000 FCFA/m²).',
+        },
+        {
+          key: 'second_oeuvre',
+          label: 'Second Œuvre, Enduits, Carrelage Terrazzo & Menuiseries Alu',
+          usd: 205000,
+          notes:
+            'Enduits double couche, carrelage granito anti-abrasion, menuiseries aluminium locales vitrées, peinture lessivable et étanchéité provisoire dalle R1.',
+        },
+        {
+          key: 'mep_water',
+          label: 'Électricité, Plomberie, Forage + Château d\'Eau & Solaire 15 kWp',
+          usd: 115000,
+          notes:
+            'Sanitaires RDC + R1, fosse septique dimensionnée 920 élèves, forage 60 m, brasseurs d\'air et kit solaire hybride de continuité.',
+        },
+        {
+          key: 'vrd_soft',
+          label: 'Clôtures VOISIN, Aménagement RUE 1/2, BET & Aléas (11 %)',
+          usd: 85000,
+          notes:
+            'Étude géotechnique Bamako, plans BET R+3, visa bureau de contrôle, murs mitoyens et réserve chantier.',
+        },
+      ]),
+    },
+    {
+      id: 'mali-hybrid',
+      name: 'Hybride Mali Recommandé (R+3 + Gym Acier)',
+      badge: 'Meilleur Rapport Coût / Risque',
+      buildMonths: 14,
+      importContainers: '5 × 40\'HQ (Treillis gymnase uniquement)',
+      description:
+        'Le meilleur des deux mondes : tout le R+3 (23 classes, admin, parkings, dalles hourdis) est bâti en béton armé local à Bamako, et seuls les 4 treillis acier de 20 m + couverture du gymnase sont importés (~5 conteneurs). Garde exactement le plan 3D.',
+      totalUSD: 1180000,
+      totalXOF: toXof(1180000),
+      costPerM2USD: 295,
+      highlights: [
+        '~$420 000 (254 M FCFA) moins cher que le tout-préfabriqué Chine ($1.60M)',
+        'Réduit l\'importation de 24 à 5 conteneurs (risque douane divisé par 5)',
+        'Fraîcheur thermique sahélienne et acoustique supérieures grâce aux murs 20 cm + hourdis',
+      ],
+      breakdown: buildBreakdown(1180000, [
+        {
+          key: 'gros_oeuvre_ba',
+          label: 'Fondations & Gros Œuvre Béton Armé Local (3 600 m² dalles)',
+          usd: 470000,
+          notes:
+            'Béton 350 kg/m³ (ciment ~85k FCFA/t, fer HA FeE500 ~500k FCFA/t), planchers hourdis 16+4 sur classes, murs agglos 20/15 cm (~79 000 FCFA/m² sur 3 600 m²).',
+        },
+        {
+          key: 'gym_steel_kit',
+          label: 'Kit Acier Importé Gymnase 20 m (5 × 40\'HQ tout compris)',
+          usd: 115000,
+          notes:
+            '4 treillis Warren Q355B éclissés + bac collaborant gymnase + transport Dakar/Bamako + droits HS 7308 (~10–20 %) + montage grue.',
+        },
+        {
+          key: 'finitions',
+          label: 'Enduits, Carrelage Terrazzo, Menuiserie Alu & Brise-Soleil',
+          usd: 265000,
+          notes:
+            'Finitions complètes des 23 salles, Allée Centrale, Administration, Bibliothèque, parquet/sol sportif gymnase et façades ventilées.',
+        },
+        {
+          key: 'mep_solar',
+          label: 'MEP Complet 4 Niveaux, Forage + Solaire Hybride 30 kWp',
+          usd: 175000,
+          notes:
+            'Plomberie, sanitaires 4 niveaux, sécurité incendie ERP, climatisation Admin/Biblio/Labo, brasseurs et centrale solaire secours 30 kWp / 45 kWh.',
+        },
+        {
+          key: 'vrd_engineering',
+          label: 'VRD Bi-Voirie RUE 1/2, Murs VOISIN, BET & Aléas (13 %)',
+          usd: 155000,
+          notes:
+            'Géotechnique Bamako, ingénierie béton/acier, contrôle technique (Veritas/Securitas), murs mitoyens, pavage accès bus et imprévus.',
+        },
+      ]),
+    },
+    {
+      id: 'mali-concrete',
+      name: '100 % Béton Local (Gym en Toiture R2/R3)',
+      badge: 'Zéro Importation',
+      buildMonths: 16,
+      importContainers: '0 × 40\'HQ (Matériaux Bamako)',
+      description:
+        'Variante 100 % locale sans aucun conteneur : classes en bas et sur niveaux intermédiaires, ou gymnase couvert par charpente légère locale en dernier niveau pour supprimer les lourdes poutres de transfert sous classes.',
+      totalUSD: 1280000,
+      totalXOF: toXof(1280000),
+      costPerM2USD: 320,
+      highlights: [
+        '100 % finançable en FCFA sans lettre de crédit ni devise étrangère',
+        'Entretien et modifications faciles par n\'importe quel maçon local pendant 50 ans',
+        'Compatible à 100 % avec le financement progressif des banques maliennes',
+      ],
+      breakdown: buildBreakdown(1280000, [
+        {
+          key: 'gros_oeuvre_full',
+          label: 'Gros Œuvre Béton Armé Complet R+3 (Poutres Longues Incluses)',
+          usd: 615000,
+          notes:
+            'Structure BA complète incluant ferraillage renforcé / poutres de grande portée et coffrages lourds à Bamako.',
+        },
+        {
+          key: 'second_oeuvre_full',
+          label: 'Second Œuvre Complet, Carrelage, Alu & Étanchéité Toiture',
+          usd: 315000,
+          notes:
+            'Cloisons, enduits, terrazzo, menuiseries vitrées, garde-corps, peintures et étanchéité bicouche toiture terrasse.',
+        },
+        {
+          key: 'mep_solar_full',
+          label: 'MEP 4 Niveaux, Sécurité ERP, Forage & Solaire 30 kWp',
+          usd: 190000,
+          notes:
+            'Réseaux complets eau/élec, forage, splits bureaux, ventilation salles et secours photovoltaïque.',
+        },
+        {
+          key: 'vrd_soft_full',
+          label: 'VRD Parcelle 1 500 m², Contrôle BET & Aléas (12,5 %)',
+          usd: 160000,
+          notes:
+            'Pavage parvis/parking, murs VOISIN, études sols/structures, bureau de contrôle et marge d\'aléas matériaux.',
+        },
+      ]),
+    },
+  ],
+
+  bamakoUnitRates: [
+    { item: 'Gros œuvre BA R+3 (ciment 350 kg/m³)', rateXOF: '95 000 – 130 000 FCFA / m²', rateUSD: '$157 – $215 / m²' },
+    { item: 'Clé-en-main école R+3 standard', rateXOF: '220 000 – 310 000 FCFA / m²', rateUSD: '$364 – $512 / m²' },
+    { item: 'Ciment CEM II 42,5 (Bamako)', rateXOF: '75 000 – 95 000 FCFA / tonne', rateUSD: '$124 – $157 / t' },
+    { item: 'Acier HA FeE500 (fer à béton)', rateXOF: '450 000 – 550 000 FCFA / tonne', rateUSD: '$744 – $909 / t' },
+  ],
+
+  comparisonMatrix: [
+    {
+      criterion: 'Coût total estimé (4 000 m²)',
+      maliHybrid: '$1 180 000 (714 M FCFA)',
+      maliConcrete: '$1 280 000 (774 M FCFA)',
+      chinaPrefab: '$1 600 000 exo* ($1.87M sans exo)',
+    },
+    {
+      criterion: 'Délai de chantier',
+      maliHybrid: '13 – 15 mois',
+      maliConcrete: '15 – 18 mois',
+      chinaPrefab: '8 – 10 mois (1 rentrée gagnée)',
+    },
+    {
+      criterion: 'Risque douanier & portuaire',
+      maliHybrid: 'Très faible (5 conteneurs acier)',
+      maliConcrete: 'Zéro (0 conteneur)',
+      chinaPrefab: 'Élevé (24 ct · ~44 % si pas d\'exo)',
+    },
+    {
+      criterion: 'Accord banques maliennes',
+      maliHybrid: 'Élevé (déblocages par tranches)',
+      maliConcrete: 'Très élevé (standard bancaire)',
+      chinaPrefab: 'Difficile (80 % payé avant arrivée)',
+    },
+    {
+      criterion: 'Confort 42 °C & acoustique',
+      maliHybrid: 'Excellent (inertie murs 20 cm + hourdis)',
+      maliConcrete: 'Excellent (masse thermique maximale)',
+      chinaPrefab: 'Bon si Rockwool + dalle béton',
+    },
+    {
+      criterion: 'Possibilité de phaser',
+      maliHybrid: 'Facile (REZ+R1 d\'abord possible)',
+      maliConcrete: 'Très facile (étage par étage)',
+      chinaPrefab: 'Difficile (lot structure commandé d\'un bloc)',
+    },
+  ],
+
+  financingPlan: {
+    title: 'Guide de Financement Scolaire au Mali (Banques & Garanties)',
+    defaults: {
+      budgetUSD: 1180000,
+      downPct: 25,
+      annualRatePct: 12.0,
+      termYears: 10,
+      tuitionPerStudentUSD: 660,
+      netMarginPct: 35,
+    },
+    presets: [
+      { id: 'p-phase1', label: 'Phase 1 Mali ($750k)', budgetUSD: 750000 },
+      { id: 'p-hybrid', label: 'Hybride Mali ($1.18M) ⭐', budgetUSD: 1180000 },
+      { id: 'p-concrete', label: '100 % Béton Mali ($1.28M)', budgetUSD: 1280000 },
+      { id: 'p-prefab', label: 'Préfab Chine ($1.60M)', budgetUSD: 1600000 },
+    ],
+    requirements: [
+      { label: 'Titre Foncier (TF) définitif', detail: 'Indispensable pour l\'hypothèque bancaire ; les Permis d\'Occuper ou Lettres d\'Attribution doivent être convertis en TF au préalable.' },
+      { label: 'Apport personnel (20 % – 30 %)', detail: 'Les banques maliennes financent généralement jusqu\'à 70 %–80 % du projet sous réserve de garanties immobilières suffisantes.' },
+      { label: 'Structure OHADA & Bilans SYSCOHADA', detail: 'Une séparation SCI foncière / SARL école et 2 à 3 bilans certifiés avec Quitus Fiscal facilitent l\'accès aux plafonds élevés.' },
+      { label: 'Domiciliation & Différé (12–18 mois)', detail: 'Domicilier les frais de scolarité à la banque prêteuse et demander un différé d\'amortissement couvrant le chantier + la 1re rentrée.' },
+    ],
+    banks: [
+      { name: 'BDM-SA / BMS-SA / BOA-Mali / Ecobank / Coris / BNDA', role: 'Crédits d\'investissement 7–10 ans (~10 %–13 %/an), hypothèque sur Titre Foncier + domiciliation des flux scolaires.' },
+      { name: 'FGSP S.A. (Mali) & FAGACE (Régional)', role: 'Fonds de garantie couvrant 50 %–70 % du risque de crédit pour compléter les garanties réelles.' },
+      { name: 'BOAD / Proparco / IFC / EduFinance', role: 'Lignes de refinancement éducation via banques partenaires, particulièrement adaptées aux phases d\'extension.' },
+      { name: 'API-Mali (Code des Investissements)', role: 'Exonération possible de DD (20 %) et TVA (18 %) sur équipements importés éligibles (crucial en option Préfab Chine).' },
+    ],
+    roadmapSteps: [
+      {
+        window: 'Phase 1',
+        title: 'Sécurisation Foncière (TF) & Structure Juridique OHADA',
+        detail: 'Vérifier le Titre Foncier définitif de la parcelle de 1 500 m², immatriculer la société porteuse et ouvrir un compte bancaire dédié au Mali.',
+      },
+      {
+        window: 'Phase 2',
+        title: 'Études Géotechniques, Plans BET & Autorisation Éducation',
+        detail: 'Réaliser les sondages de sol, valider les plans structurels R+3 (et treillis 20 m du gymnase) et déposer le dossier d\'autorisation scolaire.',
+      },
+      {
+        window: 'Phase 3',
+        title: 'Montage Dossier Bancaire, Garantie FGSP & Exonération',
+        detail: 'Présenter le business plan (capacité ~920 élèves), solliciter la garantie FGSP/FAGACE et négocier un différé d\'amortissement de 12–18 mois.',
+      },
+      {
+        window: 'Phase 4',
+        title: 'Exécution Chantier & Ouverture Rentrée Scolaire',
+        detail: 'Piloter les déblocages par tranches d\'avancement (option Mali) ou l\'expédition conteneurs (option Préfab) jusqu\'à la réception technique.',
+      },
+    ],
+  },
 };

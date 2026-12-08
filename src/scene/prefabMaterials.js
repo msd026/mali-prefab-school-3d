@@ -159,6 +159,100 @@ export const PREFAB_MATERIAL_SPECS = {
   }
 };
 
+/**
+ * Technical specification metadata when switching to the Mali Local Concrete (Hybrid) build mode:
+ * Reinforced concrete structure + local masonry built in Bamako, with imported steel trusses
+ * only over the 20m clear-span Salle de sport.
+ */
+export const MALI_CONCRETE_MATERIAL_SPECS = {
+  steelFrame: {
+    name: 'Ossature Béton Armé Coulée sur Place (Poteaux & Poutres BA)',
+    chineseSpec: 'Béton dosé à 350 kg/m³ (ciment local CEM II 42,5) + acier Haute Adhérence FeE500 façonné sur chantier à Bamako, coffrage bois/métallique.',
+    dimensions: 'Poteaux BA 35×35 à 40×40 cm · Poutres principales 25×55 cm · Trame porteuse 5,0 m / 10,0 m',
+    thermalAcoustic: 'Forte inertie thermique sahélienne · Coupe-feu intrinsèque REI 120 · Zéro risque douanier',
+    usage: 'Structure porteuse R+3 des ailes salles de classe, administration, escaliers et parking',
+    unitCostHint: '~150 000 – 180 000 FCFA / m³ coulé (~$250 – $300 / m³)'
+  },
+  transferTruss: {
+    name: 'Treillis Acier 20 m Importés (Seul Lot Préfab sur Gymnase)',
+    chineseSpec: '4 fermes Warren Q355B éclissées (≤11,8 m) importées en ~5 conteneurs 40\'HQ pour franchir les 20 m sans poteaux au-dessus du gymnase.',
+    dimensions: 'Portée libre 20,0 m · Hauteur 1,00 m (Y = 6,20 à 7,20 m) · Appuis sur poteaux BA renforcés',
+    thermalAcoustic: 'Évite les poutres précontraintes complexes à Bamako tout en économisant ~19 conteneurs vs tout-préfab',
+    usage: 'Franchissement de la Salle de sport (400 m²) en mode Hybride Mali — porte les étages R2 + R3',
+    unitCostHint: '~$105 000 – $125 000 tout compris (FOB + fret + douane pour 5×40\'HQ)'
+  },
+  corrugatedDeck: {
+    name: 'Plancher Dalle Hourdis Béton 16+4 cm (Entrevous Locaux)',
+    chineseSpec: 'Poutrelles préfabriquées Bamako + entrevous béton (hourdis 16 cm) + table de compression 4–5 cm sur treillis soudé.',
+    dimensions: 'Épaisseur totale 20–22 cm · Entraxe poutrelles 60 cm · Chape d’usure lissée',
+    thermalAcoustic: 'Très bonne isolation acoustique inter-étages (≥53 dB) · Inertie fraîcheur nocturne · Zéro effet tambour',
+    usage: 'Planchers des niveaux R1, R2, R3 au-dessus des classes et de l’Allée Centrale',
+    unitCostHint: '~22 000 – 28 000 FCFA / m² posé (~$36 – $46 / m²)'
+  },
+  sandwichWallExt: {
+    name: 'Murs Agglos Creux 20 cm + Enduit Taloché Sahel (Façades)',
+    chineseSpec: 'Parpaings vibrés locaux 20×20×40 cm + potelets/chaînages BA + double enduit ciment-chaux et peinture acrylique anti-UV.',
+    dimensions: 'Épaisseur finie 24 cm · Résistance thermique massique élevée face aux pics de 42–45 °C',
+    thermalAcoustic: 'Déphasage thermique 8–10 h (garde les classes fraîches) · Coupe-feu REI 120 côté VOISIN',
+    usage: 'Façades extérieures RUE 1, RUE 2 et murs coupe-feu mitoyens VOISIN',
+    unitCostHint: '~18 000 – 24 000 FCFA / m² fini (~$30 – $40 / m²)'
+  },
+  sandwichWallInt: {
+    name: 'Cloisons Agglos 15 cm + Enduit Lissé & Peinture Lavable',
+    chineseSpec: 'Parpaings locaux 15×20×40 cm montés au mortier dosé à 300 kg/m³, enduit lissé et 2 couches peinture satinée lessivable.',
+    dimensions: 'Épaisseur finie 18 cm · Hauteur sous plafond 3,40 m · Linteaux BA sur portes',
+    thermalAcoustic: 'Affaiblissement acoustique ~44 dB entre classes adjacentes · Résiste aux chocs scolaires pendant 40+ ans',
+    usage: 'Cloisonnement Allée Centrale, salles S1–S23, Administration et Sanitaires',
+    unitCostHint: '~13 500 – 17 500 FCFA / m² fini (~$22 – $29 / m²)'
+  },
+  sandwichRoof: {
+    name: 'Toiture Terrasse Béton Étanchéité Bicouche + Cool-Roof',
+    chineseSpec: 'Dalle BA pentée + forme de pente + étanchéité bitumineuse autoprotégée + peinture élastomère réflective blanche/terre cuite.',
+    dimensions: 'Surface 1 000 m² · Acrotères 60 cm + gargouilles d’évacuation pluies d’hivernage',
+    thermalAcoustic: 'Résiste aux vents Harmattan et tornades d’hivernage · Supporte facilement l’ombrage solaire PV',
+    usage: 'Couverture durable R+3 et terrasse technique pour centrale solaire PV',
+    unitCostHint: '~28 000 – 36 000 FCFA / m² complet (~$46 – $60 / m²)'
+  },
+  briseSoleil: {
+    name: 'Brise-Soleil Maçonnés / Lames Alu Assemblées à Bamako',
+    chineseSpec: 'Casquettes béton armé et lames pare-soleil aluminium anodisé fabriquées/posées par les ateliers métalliques de Bamako.',
+    dimensions: 'Débord 45–60 cm · Protection directe contre le soleil rasant Est/Ouest et zénithal',
+    thermalAcoustic: 'Réduit l’ensoleillement direct des vitrages de ~60 % sans importation lourde',
+    usage: 'Façades RUE 1 et RUE 2 devant les fenêtres des salles S1–S23',
+    unitCostHint: '~25 000 – 35 000 FCFA / m² façade (~$41 – $58 / m²)'
+  },
+  glassCurtain: {
+    name: 'Menuiserie Aluminium Locale + Vitrage Teinté Solaire',
+    chineseSpec: 'Profilés alu posés par menuisiers de Bamako, vitrage sécurit/feuilleté teinté bronze ou vert anti-éblouissement.',
+    dimensions: 'Baies coulissantes 2,40 × 1,50 m avec grilles de sécurité ou impostes ventilées',
+    thermalAcoustic: 'Remplacement rapide en cas de bris de vitre (pièces disponibles à Bamako)',
+    usage: 'Fenêtres de classes, Entrée Principale et galerie vitrée sur Salle de sport',
+    unitCostHint: '~45 000 – 65 000 FCFA / m² posé (~$75 – $108 / m²)'
+  },
+  concreteSlab: {
+    name: 'Fondations Semelles / Radier BA & Dallage RDC (Bamako)',
+    chineseSpec: 'Béton armé 350 kg/m³ sur hérisson latérite compacté, longrines de redressement et amorces poteaux R+3.',
+    dimensions: 'Dallage RDC 150 mm · Semelles dimensionnées selon étude géotechnique Bamako',
+    thermalAcoustic: 'Ancrage parasismique/vent et stabilité durable sur sol latéritique ou argileux',
+    usage: 'Infrastructure complète, parking couvert et massifs d’appui du gymnase',
+    unitCostHint: '~145 000 – 175 000 FCFA / m³ BA (~$240 – $290 / m³)'
+  },
+  terrazzoAlley: PREFAB_MATERIAL_SPECS.terrazzoAlley,
+  hardwoodGym: PREFAB_MATERIAL_SPECS.hardwoodGym,
+  asphaltRoad: PREFAB_MATERIAL_SPECS.asphaltRoad,
+  sidewalkTile: PREFAB_MATERIAL_SPECS.sidewalkTile,
+  neighborMasonry: PREFAB_MATERIAL_SPECS.neighborMasonry,
+  parkingConcrete: PREFAB_MATERIAL_SPECS.parkingConcrete,
+  solarPV: PREFAB_MATERIAL_SPECS.solarPV,
+  woodDesk: {
+    ...PREFAB_MATERIAL_SPECS.woodDesk,
+    chineseSpec: 'Fabrication menuiserie métallique & bois locale à Bamako (tube carré peint époxy + bois rouge/contreplaqué verni).',
+    unitCostHint: '~32 000 – 45 000 FCFA / table-banc biplace (~$53 – $75)'
+  },
+  metalLocker: PREFAB_MATERIAL_SPECS.metalLocker,
+  foliage: PREFAB_MATERIAL_SPECS.foliage
+};
+
 function makeCanvas(w, h) {
   const canvas = document.createElement('canvas');
   canvas.width = w;
@@ -697,6 +791,106 @@ function createWoodDeskTexture() {
   return finalizeTexture(canvas, { repeatX: 1, repeatY: 1, isColor: true });
 }
 
+function createStuccoWallTextures({ baseHex = '#ead8bf', jointHex = 'rgba(145, 118, 86, 0.22)' } = {}) {
+  const w = 512;
+  const h = 512;
+  const colorCanvas = makeCanvas(w, h);
+  const ctx = colorCanvas.getContext('2d');
+  const bumpCanvas = makeCanvas(w, h);
+  const bCtx = bumpCanvas.getContext('2d');
+
+  ctx.fillStyle = baseHex;
+  ctx.fillRect(0, 0, w, h);
+  bCtx.fillStyle = '#808080';
+  bCtx.fillRect(0, 0, w, h);
+
+  for (let i = 0; i < 4200; i++) {
+    const x = (i * 197) % w;
+    const y = (i * 313) % h;
+    const light = i % 2 === 0;
+    ctx.fillStyle = light ? 'rgba(255,255,255,0.06)' : 'rgba(120,90,58,0.05)';
+    ctx.fillRect(x, y, 4, 3);
+    bCtx.fillStyle = light ? '#8d8d8d' : '#737373';
+    bCtx.fillRect(x, y, 4, 3);
+  }
+
+  // Subtle Bamako architectural plaster reveal grooves
+  ctx.strokeStyle = jointHex;
+  ctx.lineWidth = 2;
+  bCtx.strokeStyle = '#4e4e4e';
+  bCtx.lineWidth = 3;
+  for (const y of [128, 256, 384]) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+    bCtx.beginPath();
+    bCtx.moveTo(0, y);
+    bCtx.lineTo(w, y);
+    bCtx.stroke();
+  }
+
+  return {
+    map: finalizeTexture(colorCanvas, { repeatX: 4, repeatY: 2, isColor: true }),
+    bumpMap: finalizeTexture(bumpCanvas, { repeatX: 4, repeatY: 2, isColor: false })
+  };
+}
+
+function createHourdisCeilingTexture() {
+  const w = 512;
+  const h = 512;
+  const colorCanvas = makeCanvas(w, h);
+  const ctx = colorCanvas.getContext('2d');
+  const bumpCanvas = makeCanvas(w, h);
+  const bCtx = bumpCanvas.getContext('2d');
+
+  ctx.fillStyle = '#c4bfb5';
+  ctx.fillRect(0, 0, w, h);
+  bCtx.fillStyle = '#808080';
+  bCtx.fillRect(0, 0, w, h);
+
+  const strips = 8;
+  const sw = w / strips;
+  for (let i = 0; i < strips; i++) {
+    const x = i * sw;
+    ctx.fillStyle = '#ada79d';
+    ctx.fillRect(x, 0, sw * 0.16, h);
+    bCtx.fillStyle = '#555555';
+    bCtx.fillRect(x, 0, sw * 0.16, h);
+  }
+  ctx.strokeStyle = 'rgba(70,66,60,0.22)';
+  ctx.lineWidth = 1.5;
+  for (let y = 0; y < h; y += 64) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+  return {
+    map: finalizeTexture(colorCanvas, { repeatX: 6, repeatY: 4, isColor: true }),
+    bumpMap: finalizeTexture(bumpCanvas, { repeatX: 6, repeatY: 4, isColor: false })
+  };
+}
+
+function createConcreteLouverTexture() {
+  const w = 256;
+  const h = 256;
+  const canvas = makeCanvas(w, h);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#c97a40';
+  ctx.fillRect(0, 0, w, h);
+  const slats = 10;
+  const sh = h / slats;
+  for (let i = 0; i < slats; i++) {
+    const y = i * sh;
+    ctx.fillStyle = i % 2 === 0 ? '#d88c52' : '#b76a32';
+    ctx.fillRect(0, y, w, sh * 0.72);
+    ctx.fillStyle = 'rgba(40, 22, 10, 0.25)';
+    ctx.fillRect(0, y + sh * 0.72, w, sh * 0.28);
+  }
+  return finalizeTexture(canvas, { repeatX: 2, repeatY: 2, isColor: true });
+}
+
 function tagMaterial(mat, key) {
   mat.userData.prefabKey = key;
   mat.userData.origOpacity = mat.opacity;
@@ -728,6 +922,7 @@ const XRAY_HIGHLIGHT_MAP = {
  */
 export function setXRayMode(materials, enabled) {
   if (!materials) return;
+  materials.isXRay = Boolean(enabled);
 
   for (const [key, mat] of Object.entries(materials)) {
     if (!mat || !mat.isMaterial) continue;
@@ -761,6 +956,36 @@ export function setXRayMode(materials, enabled) {
       }
     }
     mat.needsUpdate = true;
+  }
+}
+
+/**
+ * Switch 3D scene materials in-place between 'mali' (Bamako RC + Masonry + Steel Gym Trusses)
+ * and 'prefab' (Chinese Q355B steel + Rockwool sandwich panels).
+ */
+export function setBuildSystem(materials, system = 'mali') {
+  if (!materials) return;
+  const target = system === 'prefab' ? 'prefab' : 'mali';
+  materials.currentBuildSystem = target;
+
+  for (const [, mat] of Object.entries(materials)) {
+    if (!mat || !mat.isMaterial || !mat.userData?.variants) continue;
+    const preset = mat.userData.variants[target];
+    if (!preset) continue;
+
+    mat.map = preset.map ?? null;
+    mat.bumpMap = preset.bumpMap ?? null;
+    mat.bumpScale = preset.bumpScale ?? 0.02;
+    mat.metalness = preset.metalness ?? 0.1;
+    mat.roughness = preset.roughness ?? 0.6;
+    if (preset.color !== undefined && mat.color) {
+      mat.color.setHex(preset.color);
+    }
+    mat.needsUpdate = true;
+  }
+
+  if (materials.isXRay) {
+    setXRayMode(materials, true);
   }
 }
 
@@ -812,6 +1037,17 @@ export function createPrefabMaterials() {
   const parkingTex = createConcreteTexture({ baseHex: '#7d8084', joints: true });
   const neighborTex = createNeighborMasonryTexture();
   const woodTex = createWoodDeskTexture();
+
+  // Mali Local Reinforced Concrete + Stucco variants for live 3D switching
+  const maliRcFrameTex = createConcreteTexture({ baseHex: '#928f88', joints: false });
+  const maliExtStuccoTex = createStuccoWallTextures({ baseHex: '#ead8be' });
+  const maliIntPlasterTex = createStuccoWallTextures({
+    baseHex: '#f6f2ea',
+    jointHex: 'rgba(180, 170, 155, 0.12)'
+  });
+  const maliHourdisTex = createHourdisCeilingTexture();
+  const maliRoofTerraceTex = createConcreteTexture({ baseHex: '#d5cbbd', joints: true });
+  const maliLouverTex = createConcreteLouverTexture();
 
   const materials = {
     steelFrame: tagMaterial(
@@ -992,9 +1228,55 @@ export function createPrefabMaterials() {
     )
   };
 
+  // Register swappable 'prefab' vs 'mali' appearance presets
+  materials.steelFrame.userData.variants = {
+    prefab: { map: steelTex.map, bumpMap: steelTex.bumpMap, bumpScale: 0.025, metalness: 0.72, roughness: 0.36, color: 0xffffff },
+    mali: { map: maliRcFrameTex, bumpMap: null, bumpScale: 0.015, metalness: 0.04, roughness: 0.85, color: 0xffffff }
+  };
+  materials.corrugatedDeck.userData.variants = {
+    prefab: { map: deckTex.map, bumpMap: deckTex.bumpMap, bumpScale: 0.035, metalness: 0.84, roughness: 0.34, color: 0xffffff },
+    mali: { map: maliHourdisTex.map, bumpMap: maliHourdisTex.bumpMap, bumpScale: 0.022, metalness: 0.04, roughness: 0.86, color: 0xffffff }
+  };
+  materials.sandwichWallExt.userData.variants = {
+    prefab: { map: extPanelTex.map, bumpMap: extPanelTex.bumpMap, bumpScale: 0.028, metalness: 0.18, roughness: 0.56, color: 0xffffff },
+    mali: { map: maliExtStuccoTex.map, bumpMap: maliExtStuccoTex.bumpMap, bumpScale: 0.02, metalness: 0.02, roughness: 0.88, color: 0xffffff }
+  };
+  materials.sandwichWallInt.userData.variants = {
+    prefab: { map: intPanelTex.map, bumpMap: intPanelTex.bumpMap, bumpScale: 0.014, metalness: 0.08, roughness: 0.68, color: 0xffffff },
+    mali: { map: maliIntPlasterTex.map, bumpMap: maliIntPlasterTex.bumpMap, bumpScale: 0.01, metalness: 0.02, roughness: 0.86, color: 0xffffff }
+  };
+  materials.sandwichRoof.userData.variants = {
+    prefab: { map: roofPanelTex.map, bumpMap: roofPanelTex.bumpMap, bumpScale: 0.035, metalness: 0.25, roughness: 0.48, color: 0xffffff },
+    mali: { map: maliRoofTerraceTex, bumpMap: null, bumpScale: 0.015, metalness: 0.05, roughness: 0.82, color: 0xffffff }
+  };
+  materials.briseSoleil.userData.variants = {
+    prefab: { map: louverTex, bumpMap: null, bumpScale: 0.01, metalness: 0.65, roughness: 0.38, color: 0xffffff },
+    mali: { map: maliLouverTex, bumpMap: null, bumpScale: 0.01, metalness: 0.12, roughness: 0.72, color: 0xffffff }
+  };
+
   Object.defineProperty(materials, 'setXRayMode', {
     value: (enabled) => setXRayMode(materials, enabled),
     enumerable: false,
+    configurable: true
+  });
+
+  Object.defineProperty(materials, 'setBuildSystem', {
+    value: (system) => setBuildSystem(materials, system),
+    enumerable: false,
+    configurable: true
+  });
+
+  Object.defineProperty(materials, 'currentBuildSystem', {
+    value: 'prefab',
+    enumerable: false,
+    writable: true,
+    configurable: true
+  });
+
+  Object.defineProperty(materials, 'isXRay', {
+    value: false,
+    enumerable: false,
+    writable: true,
     configurable: true
   });
 

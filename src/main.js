@@ -4,8 +4,10 @@ import './ui/styles.css';
 import { FLOOR_LEVELS, ROOMS, TELEPORTS } from './config/buildingSpec.js';
 import {
   PREFAB_MATERIAL_SPECS,
+  MALI_CONCRETE_MATERIAL_SPECS,
   createPrefabMaterials,
-  setXRayMode
+  setXRayMode,
+  setBuildSystem
 } from './scene/prefabMaterials.js';
 import { buildSiteEnvironment } from './scene/siteEnvironment.js';
 import { buildPrefabStructure } from './scene/prefabStructure.js';
@@ -83,8 +85,10 @@ function init() {
   }
   scene.add(interiorLightGroup);
 
-  // Materials & Scene Builders
+  // Materials & Scene Builders (Default to Mali Local/Hybrid Build with 1-click switch to China Prefab)
+  let activeBuildSystem = 'mali';
   const materials = createPrefabMaterials();
+  setBuildSystem(materials, activeBuildSystem);
 
   const siteResult = buildSiteEnvironment(materials) || {};
   const structureResult = buildPrefabStructure(materials) || {};
@@ -141,10 +145,16 @@ function init() {
     controller,
     costData: COST_DATA,
     materialSpecs: PREFAB_MATERIAL_SPECS,
+    maliMaterialSpecs: MALI_CONCRETE_MATERIAL_SPECS,
+    initialBuildSystem: activeBuildSystem,
     rooms: ROOMS,
     teleports: TELEPORTS,
     floorLevels: FLOOR_LEVELS,
     onFloorCutaway: applyFloorCutaway,
+    onBuildSystemChange: (system) => {
+      activeBuildSystem = system === 'prefab' ? 'prefab' : 'mali';
+      setBuildSystem(materials, activeBuildSystem);
+    },
     onXRayToggle: (enabled) => {
       if (typeof materials.setXRayMode === 'function') {
         materials.setXRayMode(enabled);
