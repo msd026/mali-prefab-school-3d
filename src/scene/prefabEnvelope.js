@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BUILDING, FLOOR_LEVELS, ROOMS } from '../config/buildingSpec.js';
+import { BUILDING, FLOOR_LEVELS, RAW_ROOMS } from '../config/buildingSpec.js';
 
 function getMat(materials, key, fallbackOpts) {
   if (materials && materials[key]) return materials[key];
@@ -359,7 +359,7 @@ export function buildPrefabEnvelope(materials = {}) {
       { type: 'window', min: 22.0, max: 24.5, yBottom: 0.4, yTop: 3.1 } // Stair B curtain
     ]
   });
-  addPlaque(floorGroups.REZ, 'ACCÈS RUE 2', 18.25, 3.05, -10.12, Math.PI, 2.2, 0.44);
+  addPlaque(floorGroups.REZ, 'COUR NORD / SECOURS', 18.25, 3.05, -10.12, Math.PI, 2.5, 0.44);
 
   // R1 Rear
   addSegmentedWall({
@@ -444,7 +444,7 @@ export function buildPrefabEnvelope(materials = {}) {
   // Helper to get door openings along a Z-line for a given floor & wing from ROOMS
   const getAlleyOpenings = (floorId, zCoord) => {
     const ops = [];
-    for (const r of ROOMS) {
+    for (const r of RAW_ROOMS) {
       if (r.floor !== floorId) continue;
       for (const d of r.doors) {
         if (d.axis === 'z' && Math.abs(d.coord - zCoord) < 0.05) {

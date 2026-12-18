@@ -2,65 +2,83 @@
  * Unified 3D Coordinate & Architectural Specification
  * Units: 1 unit = 1 meter, Right-Handed Y-Up
  * Origin (0, 0, 0) = Building ground center
- * +X = East (Parking / Salle 1 side), -X = West (Salle de sport side)
- * +Z = South / Front (RUE 1 Facade side), -Z = North / Rear (RUE 2 side)
+ * Plot: 51.0 m (ONO-ESE) × 25.0 m (N-S) = 1,275 m²
+ * Building: 45.0 m × 19.0 m = 855 m² footprint (3,420 m² R+3) with 3.0 m setbacks
+ * +X = ESE, -X = ONO (Salle de sport side)
+ * +Z = South-Southwest / Front (RUE PRINCIPALE 51 m), -Z = North / Rear (VOISIN NORD 3 m court)
  */
 
+export const BUILDING_SCALE = {
+  x: 0.9,
+  z: 0.95
+};
+
+export const RAW_BUILDING = {
+  columnLinesX: [-25, -15, -5, 5, 15, 25],
+  columnLinesZ: [-10, -2, 2, 10],
+  truss: {
+    xMin: -25.0,
+    xMax: -5.0,
+    yMin: 6.2,
+    yMax: 7.2,
+    zPositions: [-10, -2, 2, 10]
+  }
+};
+
 export const SITE = {
-  lengthX: 55.0,
-  xMin: -27.5,
-  xMax: 27.5,
+  lengthX: 51.0,
+  xMin: -25.5,
+  xMax: 25.5,
+  widthZ: 25.0,
   widthWestZ: 25.0,
   zMinWest: -12.5,
   zMaxWest: 12.5,
-  widthEastZ: 29.5,
-  zMinEast: -14.75,
-  zMaxEast: 14.75,
-  areaM2: 1498.75,
+  widthEastZ: 25.0,
+  zMinEast: -12.5,
+  zMaxEast: 12.5,
+  areaM2: 1275,
+  orientationLabel: 'ONO–ESE (~25°)',
   partyWallHeight: 2.8,
   rue1: {
-    label: 'RUE 1 (Façade Principale)',
-    sidewalkInnerZ: 14.75,
-    roadZMin: 16.6,
-    roadZMax: 24.6,
-    sidewalkOuterZ: 26.2
+    label: 'RUE PRINCIPALE (51 m · ONO–ESE)',
+    sidewalkInnerZ: 12.5,
+    roadZMin: 14.2,
+    roadZMax: 22.8,
+    sidewalkOuterZ: 24.4
   },
-  rue2: {
-    label: 'RUE 2 (Accès Arrière / Bus)',
-    sidewalkInnerZ: -14.75,
-    roadZMin: -24.6,
-    roadZMax: -16.6,
-    sidewalkOuterZ: -26.2
+  rearCourtyard: {
+    label: 'COUR NORD / SECOURS (3 m)',
+    zMin: -12.5,
+    zMax: -9.5
   },
-  /** Linear Z half-width of the trapezoidal plot at a given X coordinate */
-  halfWidthAtX(x) {
-    const t = Math.max(0, Math.min(1, (x - this.xMin) / this.lengthX));
-    return (this.widthWestZ + t * (this.widthEastZ - this.widthWestZ)) * 0.5;
+  /** Half-width of the 51×25 m rectangular plot */
+  halfWidthAtX() {
+    return this.widthZ * 0.5;
   }
 };
 
 export const BUILDING = {
-  lengthX: 50.0,
-  widthZ: 20.0,
-  footprintAreaM2: 1000,
-  xMin: -25.0,
-  xMax: 25.0,
-  zMin: -10.0,
-  zMax: 10.0,
-  bayWidth: 10.0,
-  columnLinesX: [-25, -15, -5, 5, 15, 25],
-  columnLinesZ: [-10, -2, 2, 10],
+  lengthX: 45.0,
+  widthZ: 19.0,
+  footprintAreaM2: 855,
+  xMin: -22.5,
+  xMax: 22.5,
+  zMin: -9.5,
+  zMax: 9.5,
+  bayWidth: 9.0,
+  columnLinesX: [-22.5, -13.5, -4.5, 4.5, 13.5, 22.5],
+  columnLinesZ: [-9.5, -1.9, 1.9, 9.5],
   bays: [
-    { index: 1, xMin: -25, xMax: -15, centerX: -20 },
-    { index: 2, xMin: -15, xMax: -5, centerX: -10 },
-    { index: 3, xMin: -5, xMax: 5, centerX: 0 },
-    { index: 4, xMin: 5, xMax: 15, centerX: 10 },
-    { index: 5, xMin: 15, xMax: 25, centerX: 20 }
+    { index: 1, xMin: -22.5, xMax: -13.5, centerX: -18.0 },
+    { index: 2, xMin: -13.5, xMax: -4.5, centerX: -9.0 },
+    { index: 3, xMin: -4.5, xMax: 4.5, centerX: 0.0 },
+    { index: 4, xMin: 4.5, xMax: 13.5, centerX: 9.0 },
+    { index: 5, xMin: 13.5, xMax: 22.5, centerX: 18.0 }
   ],
   wings: {
-    front: { id: 'front', label: 'Aile Sud (RUE 1)', zMin: 2.0, zMax: 10.0, depth: 8.0 },
-    alley: { id: 'alley', label: 'Allée Centrale', zMin: -2.0, zMax: 2.0, width: 4.0 },
-    rear: { id: 'rear', label: 'Aile Nord (RUE 2)', zMin: -10.0, zMax: -2.0, depth: 8.0 }
+    front: { id: 'front', label: 'Aile Sud (Rue Principale)', zMin: 1.9, zMax: 9.5, depth: 7.6 },
+    alley: { id: 'alley', label: 'Allée Centrale', zMin: -1.9, zMax: 1.9, width: 3.8 },
+    rear: { id: 'rear', label: 'Aile Nord (Cour Nord)', zMin: -9.5, zMax: -1.9, depth: 7.6 }
   },
   floorHeight: 3.6,
   floorsCount: 4,
@@ -75,11 +93,11 @@ export const BUILDING = {
     solarY: 15.6
   },
   truss: {
-    xMin: -25.0,
-    xMax: -5.0,
+    xMin: -22.5,
+    xMax: -4.5,
     yMin: 6.2,
     yMax: 7.2,
-    zPositions: [-10, -2, 2, 10]
+    zPositions: [-9.5, -1.9, 1.9, 9.5]
   }
 };
 
@@ -112,12 +130,12 @@ function doorX(xCoord, centerZ, width = 2.0, height = 2.4, label = '') {
   };
 }
 
-export const ROOMS = [
+export const RAW_ROOMS = [
   // ================= REZ (Y = 0.0 .. 3.6) =================
   {
     id: 'salle-de-sport',
     name: 'Salle de sport',
-    label: 'Salle de sport (20×20m)',
+    label: 'Salle de sport (18×19m)',
     floor: 'REZ',
     wing: 'west-full',
     xMin: -25, xMax: -5, zMin: -10, zMax: 10, yMin: 0.0, yMax: 7.2,
@@ -199,15 +217,15 @@ export const ROOMS = [
   },
   {
     id: 'rear-lobby-rez',
-    name: 'Hall Accès Arrière (RUE 2)',
-    label: 'Accès RUE 2',
+    name: 'Hall Accès Cour Nord',
+    label: 'Accès Cour Nord',
     floor: 'REZ',
     wing: 'rear',
     xMin: 15, xMax: 21.5, zMin: -10, zMax: -2, yMin: 0.0, yMax: 3.6,
     category: 'circulation',
     doors: [
       doorZ(-2, 18.25, 2.4, 2.6, 'Allée REZ'),
-      doorZ(-10, 18.25, 2.6, 2.6, 'Sortie RUE 2')
+      doorZ(-10, 18.25, 2.6, 2.6, 'Sortie Cour Nord')
     ]
   },
   {
@@ -506,32 +524,58 @@ export const ROOMS = [
   }
 ];
 
+function scaleDoor(d) {
+  if (d.axis === 'z') {
+    return {
+      ...d,
+      coord: Number((d.coord * BUILDING_SCALE.z).toFixed(3)),
+      min: Number((d.min * BUILDING_SCALE.x).toFixed(3)),
+      max: Number((d.max * BUILDING_SCALE.x).toFixed(3))
+    };
+  }
+  return {
+    ...d,
+    coord: Number((d.coord * BUILDING_SCALE.x).toFixed(3)),
+    min: Number((d.min * BUILDING_SCALE.z).toFixed(3)),
+    max: Number((d.max * BUILDING_SCALE.z).toFixed(3))
+  };
+}
+
+export const ROOMS = RAW_ROOMS.map((r) => ({
+  ...r,
+  xMin: Number((r.xMin * BUILDING_SCALE.x).toFixed(3)),
+  xMax: Number((r.xMax * BUILDING_SCALE.x).toFixed(3)),
+  zMin: Number((r.zMin * BUILDING_SCALE.z).toFixed(3)),
+  zMax: Number((r.zMax * BUILDING_SCALE.z).toFixed(3)),
+  doors: (r.doors || []).map(scaleDoor)
+}));
+
 export const TELEPORTS = [
   {
     id: 'facade',
-    label: 'Façade RUE 1',
-    description: 'Vue frontale R+3 depuis RUE 1 (Gymnase, Entrée, Parking, S1–S13)',
+    label: 'Façade Rue (51 m)',
+    description: 'Vue frontale R+3 (45×19 m) depuis la Rue Principale (ONO–ESE)',
     mode: 'orbit',
     floorIndex: -1,
-    pos: [0, 11.5, 44],
-    target: [0, 6.8, 0]
+    pos: [0, 11.0, 40],
+    target: [0, 6.6, 0]
   },
   {
     id: 'site',
-    label: 'Site 1 500 m²',
-    description: 'Vue aérienne parcelle trapézoïdale, VOISIN, RUE 1 & RUE 2, Solaire PV',
+    label: 'Site 1 275 m²',
+    description: 'Vue aérienne parcelle rectangulaire 51×25 m (ONO–ESE), clôturée 3 côtés VOISIN & Rue Principale',
     mode: 'orbit',
     floorIndex: -1,
-    pos: [24, 54, 34],
-    target: [0, 3.5, -1.0]
+    pos: [22, 48, 30],
+    target: [0, 3.5, 0]
   },
   {
     id: 'entrance',
     label: 'Entrée Principale',
-    description: 'Parvis extérieur face au portique d’entrée RUE 1',
+    description: 'Parvis extérieur face au portique d’entrée Rue Principale',
     mode: 'walk',
     floorIndex: 0,
-    pos: [0, 1.65, 14.2],
+    pos: [0, 1.65, 13.4],
     target: [0, 1.65, 0]
   },
   {
@@ -541,7 +585,7 @@ export const TELEPORTS = [
     mode: 'walk',
     floorIndex: 0,
     pos: [0, 1.65, 0],
-    target: [12, 1.65, 0]
+    target: [10.8, 1.65, 0]
   },
   {
     id: 'classroom-r1',
@@ -549,17 +593,17 @@ export const TELEPORTS = [
     description: 'Intérieur salle de classe modulaire S3 au 1er étage',
     mode: 'walk',
     floorIndex: 1,
-    pos: [-3.8, 5.25, 6.0],
-    target: [4.2, 5.0, 6.0]
+    pos: [-3.4, 5.25, 5.7],
+    target: [3.8, 5.0, 5.7]
   },
   {
     id: 'gym',
     label: 'Salle de sport',
-    description: 'Gymnase double hauteur 20×20m sous poutres treillis Warren',
+    description: 'Gymnase double hauteur 18×19 m sous poutres treillis Warren',
     mode: 'walk',
     floorIndex: 0,
-    pos: [-8.5, 1.65, 0],
-    target: [-21, 2.8, 0]
+    pos: [-7.6, 1.65, 0],
+    target: [-19, 2.8, 0]
   },
   {
     id: 'gym-balcony',
@@ -567,16 +611,16 @@ export const TELEPORTS = [
     description: 'Mezzanine vitrée R1 surplombant la Salle de sport',
     mode: 'walk',
     floorIndex: 1,
-    pos: [-5.6, 5.25, 0],
-    target: [-18, 2.5, 0]
+    pos: [-5.1, 5.25, 0],
+    target: [-16, 2.5, 0]
   },
   {
     id: 'parking',
     label: 'Parking Couvert',
-    description: 'Baies acier ouvertes sous R1 côté RUE 1 (véhicules & bus scolaire)',
+    description: 'Baies acier ouvertes sous R1 côté Rue Principale (véhicules & bus scolaire)',
     mode: 'walk',
     floorIndex: 0,
-    pos: [15, 1.65, 12.2],
-    target: [15, 1.5, 5.5]
+    pos: [13.5, 1.65, 11.2],
+    target: [13.5, 1.5, 5.2]
   }
 ];

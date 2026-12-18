@@ -58,7 +58,7 @@ export function createHUD({
   let lastBadgeKey = '';
 
   const finDefaults = costData?.financingPlan?.defaults || {
-    budgetUSD: 1180000,
+    budgetUSD: 1020000,
     downPct: 25,
     annualRatePct: 12,
     termYears: 10,
@@ -74,7 +74,7 @@ export function createHUD({
     <div class="brand-block">
       <div class="brand-badge"></div>
       <div>
-        <div class="brand-title">École R+3 — Bamako, Mali (1 500 m²)</div>
+        <div class="brand-title">École R+3 — Mali (51×25 m · 1 275 m²)</div>
         <div class="brand-subtitle" data-el="brand-subtitle"></div>
       </div>
     </div>
@@ -114,7 +114,7 @@ export function createHUD({
     <ol class="guide-steps">
       <li><strong>Comparer en 3D :</strong> Utilisez <em>🇲🇱 Béton Mali</em> vs <em>🇨🇳 Préfab Chine</em> en haut pour voir les deux façades et matériaux, puis cliquez sur n'importe quel mur/poutre pour voir son prix au Mali.</li>
       <li><strong>Visiter l'intérieur :</strong> Touchez un bouton rapide en bas (<em>Allée Centrale</em>, <em>Salle de sport</em>, <em>Classe S3</em>) ou passez en mode <em>Walk Inside</em> (touches/flèches ou pavé directionnel).</li>
-      <li><strong>Voir les étages :</strong> Cliquez sur <em>Cutaway</em> ou <em>R3 / R2 / R1 / REZ</em> pour ouvrir le bâtiment étage par étage, et <em>X-Ray</em> pour voir la charpente et les treillis 20 m.</li>
+      <li><strong>Voir les étages :</strong> Cliquez sur <em>Cutaway</em> ou <em>R3 / R2 / R1 / REZ</em> pour ouvrir le bâtiment étage par étage, et <em>X-Ray</em> pour voir la charpente et les treillis 18 m.</li>
       <li><strong>Simuler un financement :</strong> Ouvrez <em>💰 Coûts &amp; Financement</em> → onglet <em>🏦 Financement au Mali</em> pour simuler un prêt bancaire selon l'apport et comparer les options.</li>
     </ol>
   `;
@@ -151,7 +151,7 @@ export function createHUD({
   locationCard.innerHTML = `
     <div class="location-row">
       <span class="floor-tag" data-el="floor-tag">REZ</span>
-      <span class="room-name" data-el="room-name">Façade RUE 1</span>
+      <span class="room-name" data-el="room-name">Façade Rue (51 m)</span>
     </div>
     <div class="control-hint" data-el="control-hint">
       Orbit : Glisser pour pivoter · Molette pour zoomer · Clic court sur un mur/poutre pour inspecter
@@ -202,7 +202,7 @@ export function createHUD({
     </div>
     <canvas class="minimap-canvas" width="266" height="126"></canvas>
     <div class="minimap-caption">
-      <span>RUE 2 (haut) · RUE 1 (bas)</span>
+      <span>VOISIN NORD (haut) · RUE 51 m ONO–ESE (bas)</span>
       <span class="minimap-selected" data-el="mini-selected">Clic pièce pour info</span>
     </div>
   `;
@@ -275,8 +275,8 @@ export function createHUD({
     if (brandSubtitleEl) {
       brandSubtitleEl.textContent =
         activeBuildSystem === 'mali'
-          ? 'Béton Armé Mali + Gymnase Acier · ~$1.18M (714M FCFA) · 13–15 mois'
-          : 'Acier Préfabriqué Chine Q355B · ~$1.60M (968M FCFA) · 8–9 mois';
+          ? 'Béton Armé Mali + Gymnase Acier 18 m · ~$1.02M (617M FCFA) · 12–14 mois'
+          : 'Acier Préfabriqué Chine Q355B · ~$1.38M (835M FCFA) · 8–9 mois';
     }
     if (lastInspectedKey && !inspectorCard.classList.contains('hidden')) {
       showMaterialInspector(lastInspectedKey);
@@ -310,7 +310,7 @@ export function createHUD({
 
   function calcLoanMetrics() {
     const usdToXof = costData?.currencyRates?.usdToXof || 605;
-    const budget = Math.max(400000, Number(simState.budgetUSD) || 1180000);
+    const budget = Math.max(400000, Number(simState.budgetUSD) || 1020000);
     const downPct = Math.min(60, Math.max(10, Number(simState.downPct) || 25));
     const cashDown = Math.round(budget * (downPct / 100));
     const loanUSD = Math.max(0, budget - cashDown);
@@ -361,7 +361,7 @@ export function createHUD({
     setVal('loan', `${fmtUSD(m.loanUSD)} · ${fmtXOF(m.loanUSD * m.usdToXof)}`);
     setVal('monthly', `${fmtUSD(m.monthlyPaymentUSD)} / mois · ${fmtXOF(m.monthlyPaymentXOF)}`);
     setVal('annual', `${fmtUSD(m.annualDebtServiceUSD)} / an · ${fmtXOF(m.annualDebtServiceUSD * m.usdToXof)}`);
-    setVal('students', `~${m.studentsNeeded} élèves/an (sur 920 places max)`);
+    setVal('students', `~${m.studentsNeeded} élèves/an (sur 800 places max)`);
   }
 
   function renderCostModal() {
@@ -375,11 +375,11 @@ export function createHUD({
     const metrics = costData.projectMetrics || {};
     const kpiHeader = `
       <div class="kpi-strip">
-        <div class="kpi-box"><div class="kpi-label">Parcelle Totale</div><div class="kpi-value">${(metrics.plotAreaM2 || 1500).toLocaleString('fr-FR')} m²</div></div>
-        <div class="kpi-box"><div class="kpi-label">Emprise RDC</div><div class="kpi-value">${(metrics.footprintM2 || 1000).toLocaleString('fr-FR')} m²</div></div>
-        <div class="kpi-box"><div class="kpi-label">Bâtiment R+3</div><div class="kpi-value">${(metrics.grossFloorAreaM2 || 4000).toLocaleString('fr-FR')} m²</div></div>
+        <div class="kpi-box"><div class="kpi-label">Parcelle 51×25 m</div><div class="kpi-value">${(metrics.plotAreaM2 || 1275).toLocaleString('fr-FR')} m²</div></div>
+        <div class="kpi-box"><div class="kpi-label">Emprise 45×19 m</div><div class="kpi-value">${(metrics.footprintM2 || 855).toLocaleString('fr-FR')} m²</div></div>
+        <div class="kpi-box"><div class="kpi-label">Bâtiment R+3</div><div class="kpi-value">${(metrics.grossFloorAreaM2 || 3420).toLocaleString('fr-FR')} m²</div></div>
         <div class="kpi-box"><div class="kpi-label">Salles de Classe</div><div class="kpi-value">${metrics.classroomsCount || 23} (+ Gymnase)</div></div>
-        <div class="kpi-box"><div class="kpi-label">Capacité Max</div><div class="kpi-value">${metrics.estimatedStudentCapacity || 920} élèves</div></div>
+        <div class="kpi-box"><div class="kpi-label">Capacité Max</div><div class="kpi-value">${metrics.estimatedStudentCapacity || 800} élèves</div></div>
       </div>
     `;
 
@@ -393,7 +393,7 @@ export function createHUD({
         <div class="callout-banner">
           <div>
             <strong>Option construite au Mali (Recommandée pour le financement bancaire) :</strong>
-            Le béton armé local + maçonnerie à Bamako coûte <strong>~$300k–$420k de moins</strong> que le tout-préfabriqué chinois, évite les ~44 % de douanes HS 9406 et se débloque facilement par tranches auprès des banques maliennes.
+            Le béton armé local + maçonnerie à Bamako coûte <strong>~$270k–$360k de moins</strong> que le tout-préfabriqué chinois, évite les ~44 % de douanes HS 9406 et se débloque facilement par tranches auprès des banques maliennes.
           </div>
           <button type="button" class="hud-btn cta" data-jump-sim="${esc(activeMali?.totalUSD)}">Simuler ce prêt →</button>
         </div>
@@ -476,7 +476,7 @@ export function createHUD({
         ${kpiHeader}
         <div class="callout-banner">
           <div>
-            <strong>Option Préfabriqué Chine :</strong> Livre l'école ~6–8 mois plus vite (une rentrée scolaire d'avance), mais exige d'obtenir l'<strong>exonération douanière API-Mali</strong> sinon les droits HS 9406 (+44 %) font grimper la facture à ~$1,87M.
+            <strong>Option Préfabriqué Chine :</strong> Livre l'école ~5–7 mois plus vite (une rentrée scolaire d'avance), mais exige d'obtenir l'<strong>exonération douanière API-Mali</strong> sinon les droits HS 9406 (+44 %) font grimper la facture à ~$1,62M.
           </div>
           <button type="button" class="hud-btn cta" data-jump-sim="${esc(activeScenario?.totalUSD)}">Simuler ce prêt →</button>
         </div>
@@ -573,9 +573,9 @@ export function createHUD({
             <thead>
               <tr>
                 <th>Critère Décisif</th>
-                <th>🇲🇱 Hybride Mali ⭐ ($1.18M)</th>
-                <th>🇲🇱 100 % Béton Mali ($1.28M)</th>
-                <th>🇨🇳 Préfab Chine ($1.60M)</th>
+                <th>🇲🇱 Hybride Mali ⭐ ($1.02M)</th>
+                <th>🇲🇱 100 % Béton Mali ($1.11M)</th>
+                <th>🇨🇳 Préfab Chine ($1.38M)</th>
               </tr>
             </thead>
             <tbody>
@@ -593,7 +593,7 @@ export function createHUD({
                 .join('')}
             </tbody>
           </table>
-          <div class="matrix-footnote">* Si l'exonération douanière API-Mali (HS 9406) n'est pas obtenue, le Préfab Chine monte à ~$1,87M (+44,3 % droits & TVA sur CIF).</div>
+          <div class="matrix-footnote">* Si l'exonération douanière API-Mali (HS 9406) n'est pas obtenue, le Préfab Chine monte à ~$1,62M (+44,3 % droits & TVA sur CIF).</div>
         </div>
 
         <div class="two-col-grid">
@@ -609,7 +609,7 @@ export function createHUD({
             <div class="modal-section-title">Choisissez 🇨🇳 Préfab Chine si…</div>
             <ul class="info-list">
               <li>✔ Vous avez déjà sécurisé un <strong>Arrêté d'exonération douanière API-Mali</strong>.</li>
-              <li>✔ Ouvrir <strong>10 mois plus tôt</strong> (1 année de scolarité supplémentaire) compense le surcoût de ~$420k.</li>
+              <li>✔ Ouvrir <strong>8–10 mois plus tôt</strong> (1 année de scolarité supplémentaire) compense le surcoût de ~$360k.</li>
               <li>✔ Vous disposez de capitaux ou d'un partenaire pour couvrir le paiement avant expédition (LC).</li>
             </ul>
           </div>
@@ -647,7 +647,7 @@ export function createHUD({
             <div class="sim-controls">
               <label class="sim-slider">
                 <div class="sim-label-row"><span>Coût Total Projet</span><strong data-sim-out="budget-val">${fmtUSD(m.budget)}</strong></div>
-                <input type="range" min="600000" max="2000000" step="25000" value="${m.budget}" data-sim-input="budgetUSD" />
+                <input type="range" min="500000" max="1800000" step="25000" value="${m.budget}" data-sim-input="budgetUSD" />
               </label>
               <label class="sim-slider">
                 <div class="sim-label-row"><span>Apport Personnel (%)</span><strong data-sim-out="down-val">${m.downPct} %</strong></div>
@@ -739,7 +739,7 @@ export function createHUD({
 
     modalBodyEl.querySelectorAll('[data-jump-sim]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        simState.budgetUSD = Number(btn.dataset.jumpSim) || 1180000;
+        simState.budgetUSD = Number(btn.dataset.jumpSim) || 1020000;
         activeModalTab = 'financing';
         renderCostModal();
       });
@@ -920,10 +920,10 @@ export function createHUD({
   const MINI_H = miniCanvas.height;
   const PAD_X = 14;
   const PAD_Y = 14;
-  const MAP_X_MIN = -25;
-  const MAP_X_MAX = 25;
-  const MAP_Z_MIN = -10;
-  const MAP_Z_MAX = 10;
+  const MAP_X_MIN = -22.5;
+  const MAP_X_MAX = 22.5;
+  const MAP_Z_MIN = -9.5;
+  const MAP_Z_MAX = 9.5;
 
   function worldToMini(x, z) {
     const nx = (x - MAP_X_MIN) / (MAP_X_MAX - MAP_X_MIN);
@@ -979,16 +979,16 @@ export function createHUD({
     miniCtx.fillStyle = '#091018';
     miniCtx.fillRect(0, 0, MINI_W, MINI_H);
 
-    // RUE 2 / RUE 1 indicators
+    // VOISIN NORD / RUE PRINCIPALE indicators
     miniCtx.fillStyle = 'rgba(148, 163, 184, 0.35)';
     miniCtx.font = '600 8px Inter, sans-serif';
     miniCtx.textAlign = 'center';
-    miniCtx.fillText('▲ RUE 2 (ARRIÈRE)', MINI_W * 0.5, 9);
-    miniCtx.fillText('▼ RUE 1 (FAÇADE)', MINI_W * 0.5, MINI_H - 4);
+    miniCtx.fillText('▲ VOISIN NORD (COUR 3 m)', MINI_W * 0.5, 9);
+    miniCtx.fillText('▼ RUE PRINCIPALE (51 m)', MINI_W * 0.5, MINI_H - 4);
 
-    // Building footprint frame
-    const topLeft = worldToMini(-25, -10);
-    const botRight = worldToMini(25, 10);
+    // Building footprint frame (45×19 m)
+    const topLeft = worldToMini(-22.5, -9.5);
+    const botRight = worldToMini(22.5, 9.5);
     miniCtx.strokeStyle = 'rgba(255,255,255,0.22)';
     miniCtx.lineWidth = 1;
     miniCtx.strokeRect(
@@ -1055,7 +1055,7 @@ export function createHUD({
         miniCtx.textAlign = 'center';
         miniCtx.textBaseline = 'middle';
         const shortLabel = (r.label || r.name || '')
-          .replace('Salle de sport (20×20m)', 'GYM')
+          .replace('Salle de sport (18×19m)', 'GYM')
           .replace('PARKING (Couvert)', 'PARKING')
           .replace('Entrée & Admin', 'ADMIN')
           .replace('Bibliothèque / Réunion', 'BIBLIO')
@@ -1126,7 +1126,7 @@ export function createHUD({
     if (badgeKey !== lastBadgeKey) {
       lastBadgeKey = badgeKey;
       floorTagEl.textContent = state.floorId || 'REZ';
-      roomNameEl.textContent = state.currentRoom?.name || 'Site 1 500 m²';
+      roomNameEl.textContent = state.currentRoom?.name || 'Site 1 275 m²';
       miniFloorEl.textContent = state.floorLabel || state.floorId || 'REZ';
 
       lockMouseBtn.classList.toggle('active', Boolean(state.isPointerLocked));

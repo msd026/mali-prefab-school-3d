@@ -40,7 +40,7 @@ export class WalkthroughController {
     this.mode = initialMode; // 'walk' | 'orbit'
     this.yaw = 0;
     this.pitch = 0;
-    this.playerPos = new THREE.Vector3(0, EYE_HEIGHT, 14.2);
+    this.playerPos = new THREE.Vector3(0, EYE_HEIGHT, 13.4);
     this.footY = 0;
     this.floorIndex = 0;
     this.inputPaused = false;
@@ -128,12 +128,12 @@ export class WalkthroughController {
       this.orbitControls.enabled = false;
       const curPos = this.camera.position;
       const outsideBuilding =
-        Math.abs(curPos.x) > 25.4 || Math.abs(curPos.z) > 10.4 || curPos.y > 15.0;
+        Math.abs(curPos.x) > 22.9 || Math.abs(curPos.z) > 9.9 || curPos.y > 15.0;
 
       if (outsideBuilding) {
         this.floorIndex = 0;
         this.footY = 0;
-        this.playerPos.set(0, EYE_HEIGHT, 14.2);
+        this.playerPos.set(0, EYE_HEIGHT, 13.4);
         this._setLookAt(this.playerPos, new THREE.Vector3(0, EYE_HEIGHT, 0));
       } else {
         this.playerPos.copy(curPos);
@@ -160,9 +160,9 @@ export class WalkthroughController {
     this.playerPos.y = this.footY + EYE_HEIGHT;
 
     // Ensure if stepping onto R1 over the double-height gym void, move onto balcony edge
-    if (nextIdx === 1 && this.playerPos.x < -5.0 && Math.abs(this.playerPos.z) <= 10.0) {
-      this.playerPos.x = -4.0;
-      this.playerPos.z = Math.max(-1.8, Math.min(1.8, this.playerPos.z));
+    if (nextIdx === 1 && this.playerPos.x < -4.5 && Math.abs(this.playerPos.z) <= 9.5) {
+      this.playerPos.x = -3.6;
+      this.playerPos.z = Math.max(-1.65, Math.min(1.65, this.playerPos.z));
     }
 
     if (this.mode === 'walk') {
@@ -370,12 +370,12 @@ export class WalkthroughController {
     }
 
     // Prevent stepping off the R1 balcony/alley into the double-height gym void
-    if (this.floorIndex === 1 && resolvedX < -5.0 && Math.abs(resolvedZ) < 10.0) {
-      const onBalconyZ = Math.abs(resolvedZ) <= 3.65;
+    if (this.floorIndex === 1 && resolvedX < -4.5 && Math.abs(resolvedZ) < 9.5) {
+      const onBalconyZ = Math.abs(resolvedZ) <= 3.45;
       if (onBalconyZ) {
-        resolvedX = Math.max(resolvedX, -6.65);
+        resolvedX = Math.max(resolvedX, -6.0);
       } else {
-        resolvedX = Math.max(resolvedX, -4.85);
+        resolvedX = Math.max(resolvedX, -4.35);
       }
     }
 
@@ -397,8 +397,8 @@ export class WalkthroughController {
       }
       // Outside building footprint: ground level
       if (
-        Math.abs(resolvedX) > 25.4 ||
-        Math.abs(resolvedZ) > 10.4
+        Math.abs(resolvedX) > 22.9 ||
+        Math.abs(resolvedZ) > 9.9
       ) {
         this.footY = 0;
         this.floorIndex = 0;
@@ -530,16 +530,16 @@ export class WalkthroughController {
     }
     if (fallback) return fallback;
 
-    if (Math.abs(x) <= 27.5 && Math.abs(z) <= 14.75) {
-      return { id: 'courtyard', name: 'Parvis & Abords Parcelle', label: 'Parvis École' };
+    if (Math.abs(x) <= 25.5 && Math.abs(z) <= 12.5) {
+      return { id: 'courtyard', name: 'Parvis & Cour (51×25 m)', label: 'Parvis École' };
     }
-    if (z > 14.75) {
-      return { id: 'rue-1', name: 'RUE 1 (Façade Principale)', label: 'RUE 1' };
+    if (z > 12.5) {
+      return { id: 'rue-1', name: 'RUE PRINCIPALE (51 m · ONO–ESE)', label: 'RUE PRINCIPALE' };
     }
-    if (z < -14.75) {
-      return { id: 'rue-2', name: 'RUE 2 (Accès Arrière)', label: 'RUE 2' };
+    if (z < -12.5) {
+      return { id: 'voisin-nord', name: 'VOISIN NORD (Limite Mitoyenne)', label: 'VOISIN NORD' };
     }
-    return { id: 'site', name: 'Site École 1 500 m²', label: 'Site 1 500 m²' };
+    return { id: 'site', name: 'Site École 1 275 m² (51×25 m)', label: 'Site 1 275 m²' };
   }
 
   _setLookAt(pos, target) {

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FLOOR_LEVELS, ROOMS } from '../config/buildingSpec.js';
+import { FLOOR_LEVELS, RAW_ROOMS } from '../config/buildingSpec.js';
 
 /**
  * Helper to create accent materials tagged with a valid `prefabKey`
@@ -673,7 +673,7 @@ export function buildInteriors(materials) {
   buildParkingArea(floorGroups.REZ, materials, acc);
 
   // Furnish all rooms from unified buildingSpec.js
-  for (const room of ROOMS) {
+  for (const room of RAW_ROOMS) {
     const fg = floorGroups[room.floor];
     const batch = batches[room.floor];
     if (!fg || !batch) continue;

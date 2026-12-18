@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BUILDING, FLOOR_LEVELS } from '../config/buildingSpec.js';
+import { BUILDING, FLOOR_LEVELS, RAW_BUILDING } from '../config/buildingSpec.js';
 
 function getMat(materials, key, fallbackOpts) {
   if (materials && materials[key]) return materials[key];
@@ -365,8 +365,8 @@ export function buildPrefabStructure(materials = {}) {
     const isGymLevel = fl.index <= 1; // REZ and R1 span double-height gym
 
     // Columns
-    for (const cx of BUILDING.columnLinesX) {
-      for (const cz of BUILDING.columnLinesZ) {
+    for (const cx of RAW_BUILDING.columnLinesX) {
+      for (const cz of RAW_BUILDING.columnLinesZ) {
         if (isGymLevel && isGymInteriorCol(cx, cz)) {
           // Omitted in REZ & R1 to keep Salle de sport 20x20m clear-span!
           continue;
@@ -388,7 +388,7 @@ export function buildPrefabStructure(materials = {}) {
     const beamY = fl.yMax - 0.26;
 
     // Longitudinal beams along X on Z = -10, -2, +2, +10
-    for (const cz of BUILDING.columnLinesZ) {
+    for (const cz of RAW_BUILDING.columnLinesZ) {
       if (isGymLevel && (cz === -2 || cz === 2)) {
         // Only run from X=-5 to +25 at REZ/R1 (skipped inside gym -25..-5)
         fg.add(createBeam(-5, cz, 25, cz, beamY, steelMat));
@@ -398,7 +398,7 @@ export function buildPrefabStructure(materials = {}) {
     }
 
     // Transverse beams along Z on X = -25, -15, -5, 5, 15, 25
-    for (const cx of BUILDING.columnLinesX) {
+    for (const cx of RAW_BUILDING.columnLinesX) {
       if (isGymLevel && cx === -15) {
         // No transverse beam across gym interior at Y=3.34; roof/transfer truss carries R2
         continue;
@@ -415,30 +415,30 @@ export function buildPrefabStructure(materials = {}) {
     }
   }
 
-  // Entrance Steel Canopy at Bay 3 Front (X = -4.2..+4.2, Z = 10.0..13.2, Y = 3.42)
-  const canopyBeamL = createBeam(-4.2, 10, -4.2, 13.2, 3.42, steelMat, 0.18, 0.22);
-  const canopyBeamR = createBeam(4.2, 10, 4.2, 13.2, 3.42, steelMat, 0.18, 0.22);
-  const canopyFront = createBeam(-4.2, 13.2, 4.2, 13.2, 3.42, steelMat, 0.22, 0.24);
-  const canopyRoof = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.08, 3.3), roofMat);
-  canopyRoof.position.set(0, 3.55, 11.65);
+  // Entrance Steel Canopy at Bay 3 Front (X = -4.2..+4.2, Z = 10.0..12.6, Y = 3.42 — stays inside 12.5m gate!)
+  const canopyBeamL = createBeam(-4.2, 10, -4.2, 12.6, 3.42, steelMat, 0.18, 0.22);
+  const canopyBeamR = createBeam(4.2, 10, 4.2, 12.6, 3.42, steelMat, 0.18, 0.22);
+  const canopyFront = createBeam(-4.2, 12.6, 4.2, 12.6, 3.42, steelMat, 0.22, 0.24);
+  const canopyRoof = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.08, 2.7), roofMat);
+  canopyRoof.position.set(0, 3.55, 11.35);
   canopyRoof.castShadow = true;
   floorGroups.REZ.add(canopyBeamL, canopyBeamR, canopyFront, canopyRoof);
 
-  // Canopy front steel columns at Z=13.0
+  // Canopy front steel columns at Z=12.4 (world Z = 11.78)
   for (const cx of [-4.2, 4.2]) {
     const cCol = createHColumn(3.45, steelMat, 0.2, true);
-    cCol.position.set(cx, 0, 13.0);
+    cCol.position.set(cx, 0, 12.4);
     floorGroups.REZ.add(cCol);
   }
 
-  // ================= 3. 20m STEEL WARREN TRANSFER TRUSSES (Y = 6.2..7.2 over Gym) =================
-  for (const tz of BUILDING.truss.zPositions) {
+  // ================= 3. 18m (WORLD) STEEL WARREN TRANSFER TRUSSES (Y = 6.2..7.2 over Gym) =================
+  for (const tz of RAW_BUILDING.truss.zPositions) {
     const truss = createWarrenTruss(
-      BUILDING.truss.xMin,
-      BUILDING.truss.xMax,
+      RAW_BUILDING.truss.xMin,
+      RAW_BUILDING.truss.xMax,
       tz,
-      BUILDING.truss.yMin,
-      BUILDING.truss.yMax,
+      RAW_BUILDING.truss.yMin,
+      RAW_BUILDING.truss.yMax,
       trussMat
     );
     floorGroups.R1.add(truss);

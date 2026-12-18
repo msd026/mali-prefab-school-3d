@@ -8,17 +8,17 @@ export const PREFAB_MATERIAL_SPECS = {
   steelFrame: {
     name: 'Ossature Acier Q355B Boulonnée (Poteaux & Poutres H)',
     chineseSpec: 'Profilés laminés à chaud HN/HW en acier Q355B (GB/T 1591), apprêt époxy riche en zinc + finition polyuréthane gris anthracite, platines boulonnées haute résistance 10.9S.',
-    dimensions: 'Poteaux HW 300×300×10×15 mm · Poutres principales HN 450×200×9×14 mm · Entraxes 10,0 m × 8,0 m',
+    dimensions: 'Poteaux HW 300×300×10×15 mm · Poutres principales HN 450×200×9×14 mm · Entraxes 9,0 m × 7,6 m',
     thermalAcoustic: 'Conductivité λ = 50 W/m·K · Protection feu intumescente R60/R90 · Résistance sismique & vent 140 km/h',
     usage: 'Squelette porteur R+3 principal, portiques transversaux et noyaux d’escaliers A/B',
     unitCostHint: '~$1,350 – $1,550 / tonne FOB Chine (~840 000 FCFA/t)'
   },
   transferTruss: {
-    name: 'Poutres-Treillis Warren Grande Portée (20 m)',
+    name: 'Poutres-Treillis Warren Grande Portée (18 m)',
     chineseSpec: 'Fermes treillis soudées en atelier acier Q355B, membrures tubulaires/H boulonnées sur chantier par goussets pré-percés.',
-    dimensions: 'Portée libre 20,0 m · Hauteur structurale 1,00 m (Y = 6,20 à 7,20 m) · Charge reprise : planchers R2 + R3',
+    dimensions: 'Portée libre 18,0 m · Hauteur structurale 1,00 m (Y = 6,20 à 7,20 m) · Charge reprise : planchers R2 + R3',
     thermalAcoustic: 'Flèche limitée à L/400 sous charge scolaire · Désolidarisation élastomère anti-vibrations',
-    usage: 'Franchissement sans poteau au-dessus de la Salle de sport double hauteur (400 m²) pour porter les classes R2/R3',
+    usage: 'Franchissement sans poteau au-dessus de la Salle de sport double hauteur (342 m²) pour porter les classes R2/R3',
     unitCostHint: '~$1,650 / tonne FOB (+15% usinage treillis)'
   },
   corrugatedDeck: {
@@ -34,7 +34,7 @@ export const PREFAB_MATERIAL_SPECS = {
     chineseSpec: 'Parement extérieur tôle PPGI PVDF 0,6 mm nervurée anti-UV Sahel, âme laine de roche haute densité 120 kg/m³, parement intérieur 0,5 mm.',
     dimensions: 'Épaisseur totale 100 mm · Largeur modulaire 1 000 mm · Emboîtement mâle-femelle à rupture de pont thermique',
     thermalAcoustic: 'Incombustible Euroclasse A1 · U = 0,38 W/m²·K (coupe la chaleur 45°C Mali) · Rw = 34 dB',
-    usage: 'Enveloppe extérieure RUE 1, RUE 2 et pignons mitoyens VOISIN',
+    usage: 'Enveloppe extérieure Rue Principale, Cour Nord et pignons mitoyens VOISIN',
     unitCostHint: '~$28 – $35 / m² FOB (~19 500 FCFA/m²)'
   },
   sandwichWallInt: {
@@ -50,7 +50,7 @@ export const PREFAB_MATERIAL_SPECS = {
     chineseSpec: 'Système toiture 4 ondes à fixation cachée 360°, tôle Al-Zn AZ150 revêtement PVDF terre cuite claire / blanc solaire, âme PIR/Laine de roche.',
     dimensions: 'Épaisseur 100 mm · Pente 3% vers noues latérales · Porte-à-faux 1,2 m',
     thermalAcoustic: 'SRI > 75 (réduit température sous toiture de 8–10°C) · Étanchéité mousson EPDM intégrée',
-    usage: 'Couverture complète 1 000 m² supportant les châssis photovoltaïques',
+    usage: 'Couverture complète 855 m² supportant les châssis photovoltaïques',
     unitCostHint: '~$32 – $39 / m² FOB (~22 000 FCFA/m²)'
   },
   briseSoleil: {
@@ -58,7 +58,7 @@ export const PREFAB_MATERIAL_SPECS = {
     chineseSpec: 'Lames elliptiques/rectangulaires extrudées alliage 6063-T5, thermolaquage bronze-ocre sablé résistant au vent de sable Harmattan.',
     dimensions: 'Lames 200 × 45 mm · Pas vertical 280 mm · Montants porteurs fixés sur lisses acier',
     thermalAcoustic: 'Réduit les apports solaires directs de 65% tout en conservant la ventilation et la lumière naturelle',
-    usage: 'Façades Sud/Nord RUE 1 et RUE 2 devant les baies vitrées des classes',
+    usage: 'Façades Sud/Nord Rue Principale et Cour Nord devant les baies vitrées des classes',
     unitCostHint: '~$45 – $60 / m² façade équipée FOB'
   },
   glassCurtain: {
@@ -81,24 +81,24 @@ export const PREFAB_MATERIAL_SPECS = {
     name: 'Carrelage Granito Terrazzo Sahélien (Circulations)',
     chineseSpec: 'Dalles terrazzo pressées haute résistance aux granulats de basalte, quartz et latérite locale, finition antidérapante R10.',
     dimensions: 'Format 600 × 600 × 18 mm · Pose collée sur chape',
-    thermalAcoustic: 'Haute résistance à l’abrasion (900+ élèves/jour) et au sable · Entretien facile',
-    usage: 'Allée Centrale (4 m de large sur 50 m), paliers, Administration et Bibliothèque',
+    thermalAcoustic: 'Haute résistance à l’abrasion (800+ élèves/jour) et au sable · Entretien facile',
+    usage: 'Allée Centrale (3,8 m de large sur 45 m), paliers, Administration et Bibliothèque',
     unitCostHint: '~$18 – $24 / m² posé Mali (~13 000 FCFA/m²)'
   },
   hardwoodGym: {
     name: 'Parquet Sportif Érable sur Lambourdes Élastiques',
     chineseSpec: 'Système sportif certifié EN 14904 : lames érable dur 22 mm verni mat antidérapant sur double lambourdage et plots amortissants.',
-    dimensions: 'Surface sportive 20 × 20 m (400 m²) · Traçage basketball réglementaire intégré',
+    dimensions: 'Surface sportive 18 × 19 m (342 m²) · Traçage basketball réglementaire intégré',
     thermalAcoustic: 'Absorption des chocs > 53% · Réduction bruits d’impact ΔLw = 21 dB',
     usage: 'Sol de la Salle de sport double hauteur (Bays 1–2 REZ)',
     unitCostHint: '~$55 – $75 / m² fourni-posé (~40 000 FCFA/m²)'
   },
   asphaltRoad: {
-    name: 'Enrobé Bitumineux Voirie Urbaine (RUE 1 & RUE 2)',
-    chineseSpec: 'Béton bitumineux semi-grenu BBSG 0/14 sur couche de base grave-latérite compactée à 98% OPM.',
-    dimensions: 'Épaisseur enrobé 60 mm · Marquage thermoplastique blanc rétro-réfléchissant',
+    name: 'Enrobé / Latérite Améliorée Voirie Urbaine (Rue 51 m)',
+    chineseSpec: 'Béton bitumineux ou grave-latérite stabilisée au ciment compactée à 98% OPM avec caniveaux d\'hivernage.',
+    dimensions: 'Largeur voie ~8,6 m le long des 51 m · Marquage et zone dépose-minute',
     thermalAcoustic: 'Adapté au trafic bus scolaires et véhicules légers · Drainage latéral caniveaux',
-    usage: 'Voies d’accès périphériques RUE 1 (façade) et RUE 2 (arrière)',
+    usage: 'Voie d’accès frontale (axe ONO–ESE, façade 51 m)',
     unitCostHint: '~$30 – $40 / m² voirie complète'
   },
   sidewalkTile: {
@@ -106,21 +106,21 @@ export const PREFAB_MATERIAL_SPECS = {
     chineseSpec: 'Pavés béton vibré teintés ocre-sahel, posés sur lit de sable 40 mm avec bordures T2.',
     dimensions: 'Format 200 × 100 × 60 mm · Résistance compression ≥ 35 MPa',
     thermalAcoustic: 'Perméabilité partielle eaux de pluie · Réduit l’îlot de chaleur devant l’Entrée Principale',
-    usage: 'Parvis d’accueil RUE 1, trottoirs périphériques et dégagements RUE 2',
+    usage: 'Parvis d’accueil, cour Nord 3 m et reculs périphériques parcelle 51×25 m',
     unitCostHint: '~$14 – $19 / m² posé Mali (~10 000 FCFA/m²)'
   },
   neighborMasonry: {
-    name: 'Mur Mitoyen Agglos Ciment Enduit (Limites VOISIN)',
+    name: 'Mur Mitoyen Agglos Ciment Enduit (3 Côtés VOISIN)',
     chineseSpec: 'Maçonnerie de parpaings creux 20×20×40 cm chaînée BA tous les 4 m, enduit ciment taloché teinte sable-latérite.',
     dimensions: 'Hauteur 2,80 m · Semelle filante béton armé · Chaperon de protection pluie',
-    thermalAcoustic: 'Barrière pare-feu et acoustique en limite séparative des parcelles VOISIN Est/Ouest',
-    usage: 'Clôtures mitoyennes X = ±27,5 m et volumes contextuels voisins',
+    thermalAcoustic: 'Barrière pare-feu et acoustique sur les 3 côtés mitoyens (ONO, ESE & Nord) de la parcelle 51×25 m',
+    usage: 'Clôtures mitoyennes (X = ±25,5 m et Z = -12,5 m) et volumes contextuels voisins',
     unitCostHint: '~$38 – $48 / m² mur complet'
   },
   parkingConcrete: {
     name: 'Dalle Béton Quartzée Antidérapante (Parking Couvert)',
     chineseSpec: 'Béton armé fibré finition balayée + durcisseur quartz gris industriel, bandes de guidage jaunes et butées.',
-    dimensions: 'Zone couverte 20 × 8 m (160 m²) sous R1 · Épaisseur 180 mm',
+    dimensions: 'Zone couverte 18 × 7,6 m (137 m²) sous R1 · Épaisseur 180 mm',
     thermalAcoustic: 'Résistance huiles et poinçonnement · Pente 1,5% vers caniveau extérieur',
     usage: 'Parking couvert Bays 4–5 Façade REZ (véhicules direction & minibus)',
     unitCostHint: '~$35 – $45 / m² posé Mali'
@@ -128,7 +128,7 @@ export const PREFAB_MATERIAL_SPECS = {
   solarPV: {
     name: 'Centrale Solaire Photovoltaïque Monocristalline Hybride',
     chineseSpec: 'Panneaux N-Type TOPCon 580 Wc bifaciaux + onduleurs hybrides triphasés et parc batteries LiFePO4 en local technique.',
-    dimensions: 'Modules 2 278 × 1 134 mm · ~140 panneaux (81 kWc installés sur toiture 1 000 m²)',
+    dimensions: 'Modules 2 278 × 1 134 mm · ~120 panneaux (70 kWc max sur toiture 855 m²)',
     thermalAcoustic: 'Ombrage additionnel de la toiture (-3°C) · Autonomie face aux coupures réseau EDM',
     usage: 'Production électrique diurne (climatisation/ventilation, éclairage LED, salle informatique)',
     unitCostHint: '~$0,85 – $1,15 / Wc clé-en-main avec stockage partiel'
@@ -153,8 +153,8 @@ export const PREFAB_MATERIAL_SPECS = {
     name: 'Végétation Sahélienne d’Ombrage (Neems & Manguiers)',
     chineseSpec: 'Essences locales résistantes à la sécheresse (Azadirachta indica / Khaya senegalensis) en fosses plantées drainées.',
     dimensions: 'Hauteur plantation 3,5–5,0 m · Houppier ombrageant parvis et trottoirs',
-    thermalAcoustic: 'Microclimat rafraîchissant (-2 à -4°C ressentis sur les façades RUE 1 / RUE 2) et brise-poussière',
-    usage: 'Alignement paysager des rues RUE 1, RUE 2 et cour d’entrée',
+    thermalAcoustic: 'Microclimat rafraîchissant (-2 à -4°C ressentis sur le parvis et la façade 51 m) et brise-poussière',
+    usage: 'Alignement paysager sur la rue frontale et parvis d’entrée',
     unitCostHint: '~$45 – $90 / arbre planté avec protection'
   }
 };
@@ -168,18 +168,18 @@ export const MALI_CONCRETE_MATERIAL_SPECS = {
   steelFrame: {
     name: 'Ossature Béton Armé Coulée sur Place (Poteaux & Poutres BA)',
     chineseSpec: 'Béton dosé à 350 kg/m³ (ciment local CEM II 42,5) + acier Haute Adhérence FeE500 façonné sur chantier à Bamako, coffrage bois/métallique.',
-    dimensions: 'Poteaux BA 35×35 à 40×40 cm · Poutres principales 25×55 cm · Trame porteuse 5,0 m / 10,0 m',
+    dimensions: 'Poteaux BA 35×35 à 40×40 cm · Poutres principales 25×55 cm · Trame porteuse 4,5 m / 9,0 m',
     thermalAcoustic: 'Forte inertie thermique sahélienne · Coupe-feu intrinsèque REI 120 · Zéro risque douanier',
     usage: 'Structure porteuse R+3 des ailes salles de classe, administration, escaliers et parking',
     unitCostHint: '~150 000 – 180 000 FCFA / m³ coulé (~$250 – $300 / m³)'
   },
   transferTruss: {
-    name: 'Treillis Acier 20 m Importés (Seul Lot Préfab sur Gymnase)',
-    chineseSpec: '4 fermes Warren Q355B éclissées (≤11,8 m) importées en ~5 conteneurs 40\'HQ pour franchir les 20 m sans poteaux au-dessus du gymnase.',
-    dimensions: 'Portée libre 20,0 m · Hauteur 1,00 m (Y = 6,20 à 7,20 m) · Appuis sur poteaux BA renforcés',
-    thermalAcoustic: 'Évite les poutres précontraintes complexes à Bamako tout en économisant ~19 conteneurs vs tout-préfab',
-    usage: 'Franchissement de la Salle de sport (400 m²) en mode Hybride Mali — porte les étages R2 + R3',
-    unitCostHint: '~$105 000 – $125 000 tout compris (FOB + fret + douane pour 5×40\'HQ)'
+    name: 'Treillis Acier 18 m Importés (Seul Lot Préfab sur Gymnase)',
+    chineseSpec: '4 fermes Warren Q355B éclissées (≤11,8 m) importées en ~4 conteneurs 40\'HQ pour franchir les 18 m sans poteaux au-dessus du gymnase.',
+    dimensions: 'Portée libre 18,0 m · Hauteur 1,00 m (Y = 6,20 à 7,20 m) · Appuis sur poteaux BA renforcés',
+    thermalAcoustic: 'Évite les poutres précontraintes complexes à Bamako tout en économisant ~17 conteneurs vs tout-préfab',
+    usage: 'Franchissement de la Salle de sport (342 m²) en mode Hybride Mali — porte les étages R2 + R3',
+    unitCostHint: '~$85 000 – $105 000 tout compris (FOB + fret + douane pour 4×40\'HQ)'
   },
   corrugatedDeck: {
     name: 'Plancher Dalle Hourdis Béton 16+4 cm (Entrevous Locaux)',
@@ -194,7 +194,7 @@ export const MALI_CONCRETE_MATERIAL_SPECS = {
     chineseSpec: 'Parpaings vibrés locaux 20×20×40 cm + potelets/chaînages BA + double enduit ciment-chaux et peinture acrylique anti-UV.',
     dimensions: 'Épaisseur finie 24 cm · Résistance thermique massique élevée face aux pics de 42–45 °C',
     thermalAcoustic: 'Déphasage thermique 8–10 h (garde les classes fraîches) · Coupe-feu REI 120 côté VOISIN',
-    usage: 'Façades extérieures RUE 1, RUE 2 et murs coupe-feu mitoyens VOISIN',
+    usage: 'Façades extérieures Rue Principale, Cour Nord et murs coupe-feu mitoyens VOISIN',
     unitCostHint: '~18 000 – 24 000 FCFA / m² fini (~$30 – $40 / m²)'
   },
   sandwichWallInt: {
@@ -208,7 +208,7 @@ export const MALI_CONCRETE_MATERIAL_SPECS = {
   sandwichRoof: {
     name: 'Toiture Terrasse Béton Étanchéité Bicouche + Cool-Roof',
     chineseSpec: 'Dalle BA pentée + forme de pente + étanchéité bitumineuse autoprotégée + peinture élastomère réflective blanche/terre cuite.',
-    dimensions: 'Surface 1 000 m² · Acrotères 60 cm + gargouilles d’évacuation pluies d’hivernage',
+    dimensions: 'Surface 855 m² · Acrotères 60 cm + gargouilles d’évacuation pluies d’hivernage',
     thermalAcoustic: 'Résiste aux vents Harmattan et tornades d’hivernage · Supporte facilement l’ombrage solaire PV',
     usage: 'Couverture durable R+3 et terrasse technique pour centrale solaire PV',
     unitCostHint: '~28 000 – 36 000 FCFA / m² complet (~$46 – $60 / m²)'
@@ -218,7 +218,7 @@ export const MALI_CONCRETE_MATERIAL_SPECS = {
     chineseSpec: 'Casquettes béton armé et lames pare-soleil aluminium anodisé fabriquées/posées par les ateliers métalliques de Bamako.',
     dimensions: 'Débord 45–60 cm · Protection directe contre le soleil rasant Est/Ouest et zénithal',
     thermalAcoustic: 'Réduit l’ensoleillement direct des vitrages de ~60 % sans importation lourde',
-    usage: 'Façades RUE 1 et RUE 2 devant les fenêtres des salles S1–S23',
+    usage: 'Façades Rue Principale et Cour Nord devant les fenêtres des salles S1–S23',
     unitCostHint: '~25 000 – 35 000 FCFA / m² façade (~$41 – $58 / m²)'
   },
   glassCurtain: {

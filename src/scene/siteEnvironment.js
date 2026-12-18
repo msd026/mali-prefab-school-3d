@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SITE, BUILDING } from '../config/buildingSpec.js';
+import { SITE } from '../config/buildingSpec.js';
 
 function getMat(materials, key, fallbackOpts) {
   if (materials && materials[key]) return materials[key];
@@ -212,52 +212,26 @@ export function buildSiteEnvironment(materials = {}) {
   terrain.receiveShadow = true;
   group.add(terrain);
 
-  // 2. Exact Trapezoidal 1,500 m2 Plot Surface (-27.5..+27.5, West ±12.5 to East ±14.75)
-  const plotShape = new THREE.Shape();
-  plotShape.moveTo(SITE.xMin, SITE.zMinWest);
-  plotShape.lineTo(SITE.xMax, SITE.zMinEast);
-  plotShape.lineTo(SITE.xMax, SITE.zMaxEast);
-  plotShape.lineTo(SITE.xMin, SITE.zMaxWest);
-  plotShape.closePath();
-
-  const plotGeo = new THREE.ExtrudeGeometry(plotShape, { depth: 0.12, bevelEnabled: false });
-  plotGeo.rotateX(Math.PI / 2);
-  // After rotateX(+PI/2), shape (x, y) maps to (x, -z_extrude, y) -> wait:
-  // Let's verify: rotateX(+PI/2) maps (x, y, z) -> (x, -z, y). Wait: (0, y, 0) -> (0, 0, y) and (0, 0, +depth) -> (0, -depth, 0).
-  // So top surface sits at Y = 0 and extrudes down to Y = -0.12! Let's offset to Y = -0.02 so ground slab at Y=0 sits cleanly proud.
-  const plotMesh = new THREE.Mesh(plotGeo, sidewalkMat);
-  plotMesh.position.y = -0.015;
+  // 2. Exact Rectangular 51 m × 25 m (1,275 m²) Plot Surface (X: -25.5..+25.5, Z: -12.5..+12.5)
+  const plotMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(SITE.lengthX, 0.12, SITE.widthZ),
+    sidewalkMat
+  );
+  plotMesh.position.set(0, -0.075, 0);
   plotMesh.receiveShadow = true;
   group.add(plotMesh);
 
-  // Paved connector aprons bridging trapezoidal front/rear boundaries out to parallel sidewalks (Z=±14.75)
-  const apronShapeFront = new THREE.Shape();
-  apronShapeFront.moveTo(SITE.xMin, SITE.zMaxWest);
-  apronShapeFront.lineTo(SITE.xMax, SITE.zMaxEast);
-  apronShapeFront.lineTo(SITE.xMax, SITE.rue1.roadZMin);
-  apronShapeFront.lineTo(SITE.xMin, SITE.rue1.roadZMin);
-  apronShapeFront.closePath();
-  const apronFrontGeo = new THREE.ExtrudeGeometry(apronShapeFront, { depth: 0.09, bevelEnabled: false });
-  apronFrontGeo.rotateX(Math.PI / 2);
-  const apronFront = new THREE.Mesh(apronFrontGeo, sidewalkMat);
-  apronFront.position.y = -0.025;
+  // Front paved sidewalk apron bridging plot front (Z = +12.5) to RUE PRINCIPALE (Z = +14.2)
+  const apronW = SITE.rue1.roadZMin - SITE.zMaxWest;
+  const apronFront = new THREE.Mesh(
+    new THREE.BoxGeometry(SITE.lengthX, 0.09, apronW),
+    sidewalkMat
+  );
+  apronFront.position.set(0, -0.07, (SITE.zMaxWest + SITE.rue1.roadZMin) * 0.5);
   apronFront.receiveShadow = true;
   group.add(apronFront);
 
-  const apronShapeRear = new THREE.Shape();
-  apronShapeRear.moveTo(SITE.xMin, SITE.zMinWest);
-  apronShapeRear.lineTo(SITE.xMin, SITE.rue2.roadZMax);
-  apronShapeRear.lineTo(SITE.xMax, SITE.rue2.roadZMax);
-  apronShapeRear.lineTo(SITE.xMax, SITE.zMinEast);
-  apronShapeRear.closePath();
-  const apronRearGeo = new THREE.ExtrudeGeometry(apronShapeRear, { depth: 0.09, bevelEnabled: false });
-  apronRearGeo.rotateX(Math.PI / 2);
-  const apronRear = new THREE.Mesh(apronRearGeo, sidewalkMat);
-  apronRear.position.y = -0.025;
-  apronRear.receiveShadow = true;
-  group.add(apronRear);
-
-  // 3. RUE 1 (Front / +Z) and RUE 2 (Rear / -Z)
+  // 3. Single Front Road — RUE PRINCIPALE (51 m · ONO–ESE)
   const roadLength = 140;
   const buildRoad = (rue, dirArrowLaneA, dirArrowLaneB, roadName) => {
     const roadCenterZ = (rue.roadZMin + rue.roadZMax) * 0.5;
@@ -297,7 +271,7 @@ export function buildSiteEnvironment(materials = {}) {
       group.add(edgeLine);
     }
 
-    // Directional traffic arrows (matching two-road circulation)
+    // Directional traffic arrows
     for (let x = -40; x <= 40; x += 16) {
       const arrow1 = createRoadArrowMesh(dirArrowLaneA, roadLineMat);
       arrow1.position.set(x, -0.03, roadCenterZ - roadWidth * 0.24);
@@ -315,22 +289,20 @@ export function buildSiteEnvironment(materials = {}) {
       fg: '#f8fafc',
       width: 1024,
       height: 160,
-      fontSize: 64
+      fontSize: 58
     });
     const roadLblMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.8 });
     for (const lx of [-20, 20]) {
-      const lbl = new THREE.Mesh(new THREE.PlaneGeometry(11.0, 1.7), roadLblMat);
+      const lbl = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 1.7), roadLblMat);
       lbl.rotation.x = -Math.PI / 2;
-      if (roadCenterZ < 0) lbl.rotation.z = Math.PI;
       lbl.position.set(lx, -0.028, roadCenterZ);
       group.add(lbl);
     }
   };
 
-  buildRoad(SITE.rue1, 1, -1, 'RUE 1 — FAÇADE PRINCIPALE');
-  buildRoad(SITE.rue2, -1, 1, 'RUE 2 — ACCÈS ARRIÈRE');
+  buildRoad(SITE.rue1, 1, -1, 'RUE PRINCIPALE — 51 m (ONO–ESE)');
 
-  // Pedestrian Zebra Crosswalks (Entrée Principale X=-2..+2 on RUE 1, Rear Lobby X=16.5..20 on RUE 2)
+  // Pedestrian Zebra Crosswalk at Entrée Principale (X=-2..+2 on front street)
   const addCrosswalk = (cx, rue) => {
     const roadCenterZ = (rue.roadZMin + rue.roadZMax) * 0.5;
     const roadWidth = Math.abs(rue.roadZMax - rue.roadZMin) - 1.0;
@@ -342,18 +314,35 @@ export function buildSiteEnvironment(materials = {}) {
     }
   };
   addCrosswalk(0, SITE.rue1);
-  addCrosswalk(18.25, SITE.rue2);
 
-  // Drop-off layby apron highlight on RUE 1 in front of Entrée Principale
+  // Drop-off layby apron highlight in front of Entrée Principale
   const dropOffBay = new THREE.Mesh(
-    new THREE.BoxGeometry(16, 0.04, 2.0),
+    new THREE.BoxGeometry(16, 0.04, 1.6),
     new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.8 })
   );
-  dropOffBay.position.set(-2, -0.04, 15.7);
+  dropOffBay.position.set(-2, -0.04, 13.35);
   dropOffBay.receiveShadow = true;
   group.add(dropOffBay);
 
-  // 4. Short ends (X = -27.5 & X = +27.5): VOISIN party walls + neighboring buildings
+  // Ground dimension & orientation plaque on front courtyard
+  const dimTex = makeSignTexture('51 m × 25 m (1 275 m²)', 'AXE ONO → ESE · BÂTI 45×19 m', {
+    bg: '#1e293b',
+    border: '#38bdf8',
+    fg: '#f8fafc',
+    subFg: '#38bdf8',
+    width: 768,
+    height: 192,
+    fontSize: 52
+  });
+  const dimPlaque = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.8, 1.7),
+    new THREE.MeshStandardMaterial({ map: dimTex, roughness: 0.55 })
+  );
+  dimPlaque.position.set(-13.5, -0.008, 11.1);
+  dimPlaque.rotation.x = -Math.PI / 2;
+  group.add(dimPlaque);
+
+  // 4. Enclosed 3 Sides (ONO, ESE & NORD): VOISIN party walls + neighboring compounds
   const addPartyWall = (xPos, zMin, zMax, sideLabel) => {
     const len = zMax - zMin;
     const cz = (zMin + zMax) * 0.5;
@@ -384,14 +373,14 @@ export function buildSiteEnvironment(materials = {}) {
       group.add(pilaster);
     }
 
-    // VOISIN sign mounted on party wall facing inside + RUE 1
+    // VOISIN sign mounted on party wall facing inside
     const tex = makeSignTexture(sideLabel, 'MUR MITOYEN 2.8m', {
       bg: '#1e293b',
       border: '#f59e0b',
       fg: '#ffffff',
       width: 512,
       height: 160,
-      fontSize: 44
+      fontSize: 40
     });
     const sign = new THREE.Mesh(
       new THREE.PlaneGeometry(3.4, 1.05),
@@ -402,14 +391,62 @@ export function buildSiteEnvironment(materials = {}) {
     group.add(sign);
   };
 
-  addPartyWall(SITE.xMin, SITE.zMinWest, SITE.zMaxWest, 'VOISIN OUEST');
-  addPartyWall(SITE.xMax, SITE.zMinEast, SITE.zMaxEast, 'VOISIN EST');
+  const addRearPartyWall = (zPos, xMin, xMax, sideLabel) => {
+    const len = xMax - xMin;
+    const cx = (xMin + xMax) * 0.5;
+    const wall = new THREE.Mesh(
+      new THREE.BoxGeometry(len, SITE.partyWallHeight, 0.32),
+      neighborMat
+    );
+    wall.position.set(cx, SITE.partyWallHeight * 0.5, zPos);
+    wall.castShadow = true;
+    wall.receiveShadow = true;
+    group.add(wall);
 
-  // Neighboring stylized Bamako compounds outside West and East walls
-  group.add(createNeighborCompound(-43, -29.5, -10.5, 10.5, neighborMat, concreteMat, glassMat, 'VOISIN OUEST'));
-  group.add(createNeighborCompound(29.5, 44, -12, 11.5, neighborMat, concreteMat, glassMat, 'VOISIN EST'));
+    const coping = new THREE.Mesh(
+      new THREE.BoxGeometry(len + 0.1, 0.14, 0.42),
+      concreteMat
+    );
+    coping.position.set(cx, SITE.partyWallHeight + 0.07, zPos);
+    group.add(coping);
 
-  // 5. Front & Rear Perimeter Fence + Entrance Gate & Signage
+    for (let x = xMin; x <= xMax + 0.01; x += len / 10) {
+      const pilaster = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, SITE.partyWallHeight + 0.15, 0.46),
+        concreteMat
+      );
+      pilaster.position.set(x, (SITE.partyWallHeight + 0.15) * 0.5, zPos);
+      pilaster.castShadow = true;
+      group.add(pilaster);
+    }
+
+    const tex = makeSignTexture(sideLabel, 'CLÔTURE MITOYENNE 2.8m', {
+      bg: '#1e293b',
+      border: '#f59e0b',
+      fg: '#ffffff',
+      width: 640,
+      height: 160,
+      fontSize: 40
+    });
+    const sign = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.2, 1.05),
+      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 })
+    );
+    sign.position.set(cx, 2.1, zPos + 0.22);
+    group.add(sign);
+  };
+
+  addPartyWall(SITE.xMin, SITE.zMinWest, SITE.zMaxWest, 'VOISIN ONO · 25 m');
+  addPartyWall(SITE.xMax, SITE.zMinEast, SITE.zMaxEast, 'VOISIN ESE · 25 m');
+  addRearPartyWall(SITE.zMinWest, SITE.xMin, SITE.xMax, 'VOISIN NORD · 51 m');
+
+  // Neighboring stylized Bamako compounds outside ONO (-X), ESE (+X), and North (-Z) walls
+  group.add(createNeighborCompound(-40, -27.5, -10.5, 10.5, neighborMat, concreteMat, glassMat, 'VOISIN ONO'));
+  group.add(createNeighborCompound(27.5, 42, -10.5, 10.5, neighborMat, concreteMat, glassMat, 'VOISIN ESE'));
+  group.add(createNeighborCompound(-22, -3, -25.5, -14.5, neighborMat, concreteMat, glassMat, 'VOISIN NORD'));
+  group.add(createNeighborCompound(3, 22, -25.5, -14.5, neighborMat, concreteMat, glassMat, 'VOISIN NORD'));
+
+  // 5. Front Perimeter Fence (Z = +12.5) + Entrance Gate & Signage
   const buildFenceSegment = (x1, x2, z1, z2, height = 1.6) => {
     const dx = x2 - x1;
     const dz = z2 - z1;
@@ -442,28 +479,24 @@ export function buildSiteEnvironment(materials = {}) {
     group.add(seg);
   };
 
-  // Front perimeter fence (RUE 1): closed along gym front (-27.5..-4.5), OPEN at Entrée (-4.5..+4.5) and Parking (+5.5..+24.8), short post at +24.8..+27.5
-  buildFenceSegment(-27.5, -4.5, SITE.halfWidthAtX(-27.5), SITE.halfWidthAtX(-4.5), 1.65);
-  buildFenceSegment(24.8, 27.5, SITE.halfWidthAtX(24.8), SITE.halfWidthAtX(27.5), 1.65);
+  // Front perimeter fence (RUE PRINCIPALE): closed along gym front (-25.5..-4.0), OPEN at Entrée (-4.0..+4.0) & Parking (+4.2..+22.4), closed post at +22.4..+25.5
+  buildFenceSegment(-25.5, -4.0, SITE.zMaxWest, SITE.zMaxWest, 1.65);
+  buildFenceSegment(22.4, 25.5, SITE.zMaxEast, SITE.zMaxEast, 1.65);
 
-  // Rear perimeter fence (RUE 2): closed except Rear Lobby vehicle/service gate (+15.5..+21.0)
-  buildFenceSegment(-27.5, 15.5, -SITE.halfWidthAtX(-27.5), -SITE.halfWidthAtX(15.5), 2.1);
-  buildFenceSegment(21.0, 27.5, -SITE.halfWidthAtX(21.0), -SITE.halfWidthAtX(27.5), 2.1);
-
-  // Grand School Entrance Gate & Sign Portal on RUE 1 boundary (X = -4.2..+4.2, Z ≈ 13.6)
-  const gateZ = SITE.halfWidthAtX(0);
-  for (const gx of [-4.2, 4.2]) {
+  // Grand School Entrance Gate & Sign Portal on RUE PRINCIPALE boundary (X = -4.0..+4.0, Z = 12.5)
+  const gateZ = SITE.zMaxWest;
+  for (const gx of [-4.0, 4.0]) {
     const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.55, 3.8, 0.55), steelMat);
     pillar.position.set(gx, 1.9, gateZ);
     pillar.castShadow = true;
     group.add(pillar);
   }
-  const archBeam = new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.95, 0.45), steelMat);
+  const archBeam = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.95, 0.45), steelMat);
   archBeam.position.set(0, 3.65, gateZ);
   archBeam.castShadow = true;
   group.add(archBeam);
 
-  const portalTex = makeSignTexture('ÉCOLE POLYVALENTE R+3 — MALI', 'CONSTRUCTION MODULAIRE ACIER • BAMAKO', {
+  const portalTex = makeSignTexture('ÉCOLE POLYVALENTE R+3 — MALI', 'PARCELLE 51×25 m (1 275 m²) • ONO–ESE', {
     bg: '#0f172a',
     border: '#f59e0b',
     fg: '#ffffff',
@@ -473,7 +506,7 @@ export function buildSiteEnvironment(materials = {}) {
     fontSize: 48
   });
   const portalSignFront = new THREE.Mesh(
-    new THREE.PlaneGeometry(8.4, 0.85),
+    new THREE.PlaneGeometry(8.0, 0.85),
     new THREE.MeshStandardMaterial({ map: portalTex, roughness: 0.4 })
   );
   portalSignFront.position.set(0, 3.65, gateZ + 0.24);
@@ -484,31 +517,23 @@ export function buildSiteEnvironment(materials = {}) {
   portalSignBack.rotation.y = Math.PI;
   group.add(portalSignBack);
 
-  // 6. Streetlamps along RUE 1 & RUE 2
-  for (const lx of [-24, -10, 4, 18]) {
+  // 6. Streetlamps along RUE PRINCIPALE
+  for (const lx of [-22, -8, 6, 20]) {
     const lamp1 = createStreetLamp(darkMetalMat, bulbMat);
     lamp1.position.set(lx, 0, SITE.rue1.roadZMin - 0.5);
     lamp1.rotation.y = Math.PI;
     group.add(lamp1);
-
-    const lamp2 = createStreetLamp(darkMetalMat, bulbMat);
-    lamp2.position.set(lx + 4, 0, SITE.rue2.roadZMax + 0.5);
-    group.add(lamp2);
   }
 
-  // 7. Sahelian Courtyard & Sidewalk Trees (kept clear of building envelope & VOISIN walls)
+  // 7. Sahelian Courtyard & Sidewalk Trees (kept clear of 45×19 m building & 51×25 m VOISIN walls)
   const treeCoords = [
-    [-21.0, 13.6, 0.78],
-    [-12.5, 13.6, 0.78],
-    [-20.0, -15.6, 0.92],
-    [-6.0, -15.6, 0.90],
-    [8.0, -15.6, 0.92],
-    [-24.0, 25.4, 1.0],
-    [14.0, 25.4, 1.0],
-    [-16.0, -25.4, 1.0],
-    [18.0, -25.4, 1.0],
-    [-32.0, 15.6, 1.05],
-    [32.0, 15.6, 1.05]
+    [-19.5, 11.1, 0.72],
+    [-8.0, 11.1, 0.72],
+    [-22.0, 23.6, 1.0],
+    [0.0, 23.6, 0.95],
+    [16.0, 23.6, 1.0],
+    [-29.0, 14.5, 1.02],
+    [29.0, 14.5, 1.02]
   ];
   for (const [tx, tz, sc] of treeCoords) {
     const tree = createSahelTree(trunkMat, foliageMat, sc);

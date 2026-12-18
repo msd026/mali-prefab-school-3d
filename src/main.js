@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import './ui/styles.css';
 
-import { FLOOR_LEVELS, ROOMS, TELEPORTS } from './config/buildingSpec.js';
+import { BUILDING_SCALE, FLOOR_LEVELS, ROOMS, TELEPORTS } from './config/buildingSpec.js';
 import {
   PREFAB_MATERIAL_SPECS,
   MALI_CONCRETE_MATERIAL_SPECS,
@@ -73,13 +73,13 @@ function init() {
   // Subtle interior ambient lift for covered rooms & central alley
   const interiorLightGroup = new THREE.Group();
   const gymLight = new THREE.PointLight(0xfff5e4, 1.4, 34, 1.2);
-  gymLight.position.set(-15, 6.4, 0);
+  gymLight.position.set(-15 * BUILDING_SCALE.x, 6.4, 0);
   interiorLightGroup.add(gymLight);
 
   for (const x of [-15, 0, 15]) {
     for (const y of [2.9, 6.5, 10.1, 13.7]) {
       const alleyFill = new THREE.PointLight(0xfff8ed, 0.45, 22, 1.4);
-      alleyFill.position.set(x, y, 0);
+      alleyFill.position.set(x * BUILDING_SCALE.x, y, 0);
       interiorLightGroup.add(alleyFill);
     }
   }
@@ -94,6 +94,27 @@ function init() {
   const structureResult = buildPrefabStructure(materials) || {};
   const envelopeResult = buildPrefabEnvelope(materials) || {};
   const interiorsResult = buildInteriors(materials) || {};
+
+  // Rescale the 50×20 m modular building cleanly to 45×19 m inside the 51×25 m rectangular plot
+  [structureResult.group, envelopeResult.group, interiorsResult.group].forEach((g) => {
+    if (g) g.scale.set(BUILDING_SCALE.x, 1, BUILDING_SCALE.z);
+  });
+
+  const scaledColliders = (envelopeResult.colliders || []).map((c) => ({
+    ...c,
+    xMin: c.xMin * BUILDING_SCALE.x,
+    xMax: c.xMax * BUILDING_SCALE.x,
+    zMin: c.zMin * BUILDING_SCALE.z,
+    zMax: c.zMax * BUILDING_SCALE.z
+  }));
+
+  const scaledStairs = (structureResult.stairs || []).map((s) => ({
+    ...s,
+    xMin: s.xMin * BUILDING_SCALE.x,
+    xMax: s.xMax * BUILDING_SCALE.x,
+    zMin: s.zMin * BUILDING_SCALE.z,
+    zMax: s.zMax * BUILDING_SCALE.z
+  }));
 
   const inspectableRoots = [];
   [siteResult.group, structureResult.group, envelopeResult.group, interiorsResult.group].forEach(
@@ -111,8 +132,8 @@ function init() {
     domElement: renderer.domElement,
     rooms: ROOMS,
     floorLevels: FLOOR_LEVELS,
-    colliders: envelopeResult.colliders || [],
-    stairs: structureResult.stairs || [],
+    colliders: scaledColliders,
+    stairs: scaledStairs,
     initialMode: 'orbit'
   });
 
