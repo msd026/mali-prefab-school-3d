@@ -373,6 +373,69 @@ export function createHUD({
     });
 
     const metrics = costData.projectMetrics || {};
+    const ffe = costData.furnitureEstimate || null;
+    const usdToXof = costData.currencyRates?.usdToXof || 605;
+
+    const renderFfePill = (sc) =>
+      sc?.includesFurniture
+        ? '<span class="ffe-pill included">✔ Mobilier scolaire inclus</span>'
+        : '<span class="ffe-pill excluded">Hors mobilier scolaire</span>';
+
+    const renderFurnitureSection = (activeSc, sectionNum) => {
+      if (!ffe || !activeSc) return '';
+      if (activeSc.includesFurniture) {
+        return `
+          <div class="info-card ffe-card ffe-included-card">
+            <div class="modal-section-title">${sectionNum}. Mobilier Scolaire &amp; Équipements (FF&amp;E) — Inclus ✔</div>
+            <div class="ffe-note">
+              Ce scénario <strong>Clé-en-Main ($1,72M)</strong> inclut déjà <strong>800 tables-bancs</strong>, tableaux blancs/verts, bureaux d'administration, équipements sportifs et 2 conteneurs dédiés. Aucun budget mobilier séparé n'est à ajouter hors labo informatique spécifique.
+            </div>
+          </div>
+        `;
+      }
+      const tier = activeSc.isPhase1 ? ffe.phase1 : ffe.fullLocal;
+      const combinedUSD = (Number(activeSc.totalUSD) || 0) + (Number(tier?.recommendedUSD) || 50000);
+      const combinedXOF = combinedUSD * usdToXof;
+      return `
+        <div class="info-card ffe-card">
+          <div class="ffe-header-row">
+            <div class="modal-section-title" style="margin-bottom:0;">${sectionNum}. Mobilier Scolaire &amp; Équipements (FF&amp;E) — En Sus (Hors Bâtiment)</div>
+            <button type="button" class="hud-btn pill" data-jump-sim="${esc(combinedUSD)}">Simuler bâtiment + mobilier →</button>
+          </div>
+          <div class="ffe-note">${esc(ffe.note)}</div>
+          <div class="ffe-summary-bar">
+            <div>
+              <div class="ffe-sum-label">${esc(tier?.label)}</div>
+              <div class="ffe-sum-val">+${esc(tier?.rangeUSD)} <span class="tiny-note">(${esc(tier?.rangeXOF)})</span></div>
+            </div>
+            <div>
+              <div class="ffe-sum-label">Total indicatif Bâtiment + Mobilier local</div>
+              <div class="ffe-sum-val highlight">~${fmtUSD(combinedUSD)} <span class="tiny-note">(${fmtXOF(combinedXOF)})</span></div>
+            </div>
+          </div>
+          <table class="compare-table">
+            <thead><tr><th>Poste Mobilier &amp; Équipements (R+3 · 23 classes)</th><th>FCFA</th><th>USD</th></tr></thead>
+            <tbody>
+              ${(ffe.items || [])
+                .map(
+                  (it) => `
+                <tr>
+                  <td><strong>${esc(it.label)}</strong><div class="tiny-note">${esc(it.note)}</div></td>
+                  <td style="white-space:nowrap;"><strong>${esc(it.rangeXOF)}</strong></td>
+                  <td style="white-space:nowrap;">${esc(it.rangeUSD)}</td>
+                </tr>
+              `
+                )
+                .join('')}
+            </tbody>
+          </table>
+          <div class="matrix-footnote">
+            ${activeSc.isPhase1 ? 'Pour Phase 1 (~12 classes / 400 élèves), comptez environ 55–60 % de ces postes (14 M – 22 M FCFA · $23k – $36k).' : `Variante mobilier moderne importé + labo info/sciences : ${esc(ffe.fullModern?.rangeUSD)} (${esc(ffe.fullModern?.rangeXOF)}).`}
+          </div>
+        </div>
+      `;
+    };
+
     const kpiHeader = `
       <div class="kpi-strip">
         <div class="kpi-box"><div class="kpi-label">Parcelle 51×25 m</div><div class="kpi-value">${(metrics.plotAreaM2 || 1275).toLocaleString('fr-FR')} m²</div></div>
@@ -411,6 +474,7 @@ export function createHUD({
                 </div>
                 <div class="tier-price">${fmtUSD(sc.totalUSD)} <span style="font-size:12px;font-weight:500;color:#94a3b8;">(${esc(sc.costPerM2USD)} $/m²)</span></div>
                 <div class="tier-xof">${fmtXOF(sc.totalXOF)} · ~${esc(sc.buildMonths)} mois</div>
+                <div class="tier-ffe-row">${renderFfePill(sc)}</div>
                 <div class="tier-desc">${esc(sc.description)}</div>
               </button>
             `
@@ -458,6 +522,7 @@ export function createHUD({
               .join('')}
           </div>
         </div>
+        ${renderFurnitureSection(activeMali, 5)}
       `;
 
       modalBodyEl.querySelectorAll('[data-mali-tier-id]').forEach((btn) => {
@@ -494,6 +559,7 @@ export function createHUD({
                 </div>
                 <div class="tier-price">${fmtUSD(sc.totalUSD)} <span style="font-size:12px;font-weight:500;color:#94a3b8;">(${esc(sc.costPerM2USD)} $/m²)</span></div>
                 <div class="tier-xof">${fmtXOF(sc.totalXOF)}</div>
+                <div class="tier-ffe-row">${renderFfePill(sc)}</div>
                 <div class="tier-desc">${esc(sc.description)}</div>
               </button>
             `
@@ -555,6 +621,7 @@ export function createHUD({
             </div>
           </div>
         </div>
+        ${renderFurnitureSection(activeScenario, 5)}
       `;
 
       modalBodyEl.querySelectorAll('[data-tier-id]').forEach((btn) => {
@@ -647,7 +714,7 @@ export function createHUD({
             <div class="sim-controls">
               <label class="sim-slider">
                 <div class="sim-label-row"><span>Coût Total Projet</span><strong data-sim-out="budget-val">${fmtUSD(m.budget)}</strong></div>
-                <input type="range" min="500000" max="1800000" step="25000" value="${m.budget}" data-sim-input="budgetUSD" />
+                <input type="range" min="500000" max="1800000" step="10000" value="${m.budget}" data-sim-input="budgetUSD" />
               </label>
               <label class="sim-slider">
                 <div class="sim-label-row"><span>Apport Personnel (%)</span><strong data-sim-out="down-val">${m.downPct} %</strong></div>
@@ -672,6 +739,7 @@ export function createHUD({
               <div class="sim-result-row"><span>Charge annuelle de dette</span><strong data-sim-out="annual"></strong></div>
               <div class="sim-result-row"><span>Point mort scolarités (~400k FCFA/an, marge 35 %)</span><strong data-sim-out="students"></strong></div>
             </div>
+            <div class="matrix-footnote">Note : les préréglages couvrent le bâtiment hors mobilier scolaire (ajoutez +$30k Phase 1 ou +$50k R+3 local via le curseur ou le bouton « Simuler bâtiment + mobilier »).</div>
           </div>
 
           <div class="info-card">

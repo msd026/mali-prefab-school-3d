@@ -47,6 +47,7 @@ export const COST_DATA = {
       totalUSD: 1100000,
       totalXOF: toXof(1100000),
       costPerM2USD: 322,
+      includesFurniture: false,
       breakdown: buildBreakdown(1100000, [
         {
           key: 'fob_prefab',
@@ -101,6 +102,7 @@ export const COST_DATA = {
       totalUSD: 1380000,
       totalXOF: toXof(1380000),
       costPerM2USD: 404,
+      includesFurniture: false,
       breakdown: buildBreakdown(1380000, [
         {
           key: 'fob_prefab',
@@ -155,6 +157,7 @@ export const COST_DATA = {
       totalUSD: 1720000,
       totalXOF: toXof(1720000),
       costPerM2USD: 503,
+      includesFurniture: true,
       breakdown: buildBreakdown(1720000, [
         {
           key: 'fob_prefab',
@@ -332,6 +335,8 @@ export const COST_DATA = {
       totalUSD: 660000,
       totalXOF: toXof(660000),
       costPerM2USD: 386,
+      includesFurniture: false,
+      isPhase1: true,
       highlights: [
         'Déblocage bancaire facile en FCFA par tranches d\'avancement',
         'Budget initial réduit : permet d\'ouvrir rapidement et d\'autofinancer R2/R3 par les scolarités',
@@ -379,6 +384,7 @@ export const COST_DATA = {
       totalUSD: 1020000,
       totalXOF: toXof(1020000),
       costPerM2USD: 298,
+      includesFurniture: false,
       highlights: [
         '~$360 000 (218 M FCFA) moins cher que le tout-préfabriqué Chine ($1.38M)',
         'Réduit l\'importation de 21 à 4 conteneurs (risque douane divisé par 5)',
@@ -433,6 +439,7 @@ export const COST_DATA = {
       totalUSD: 1110000,
       totalXOF: toXof(1110000),
       costPerM2USD: 325,
+      includesFurniture: false,
       highlights: [
         '100 % finançable en FCFA sans lettre de crédit ni devise étrangère',
         'Entretien et modifications faciles par n\'importe quel maçon local pendant 50 ans',
@@ -478,6 +485,61 @@ export const COST_DATA = {
     { item: 'Acier HA FeE500 (fer à béton)', rateXOF: '450 000 – 550 000 FCFA / tonne', rateUSD: '$744 – $909 / t' },
   ],
 
+  furnitureEstimate: {
+    note:
+      'Les budgets bâtiment ci-dessus couvrent la construction, les réseaux (eau/élec/solaire) et les aménagements extérieurs, HORS mobilier scolaire (tables-bancs, tableaux, bureaux) — sauf le scénario Préfab Chine « Clé-en-Main + Solaire » ($1,72M).',
+    phase1: {
+      label: 'Phase 1 (~12 classes · 400 élèves · Local Bamako)',
+      recommendedUSD: 30000,
+      rangeUSD: '$23 000 – $36 000',
+      rangeXOF: '14 M – 22 M FCFA',
+    },
+    fullLocal: {
+      label: 'R+3 Complet (23 classes · 800 élèves · Standard Local Bamako)',
+      recommendedUSD: 50000,
+      rangeUSD: '$40 000 – $61 000',
+      rangeXOF: '24 M – 37 M FCFA',
+    },
+    fullModern: {
+      label: 'Option Mobilier Moderne Importé + Labo Info / Sciences',
+      recommendedUSD: 105000,
+      rangeUSD: '$80 000 – $135 000',
+      rangeXOF: '48 M – 82 M FCFA',
+    },
+    items: [
+      {
+        label: '400 tables-bancs doubles (800 élèves · métal + bois Bamako)',
+        rangeXOF: '10 M – 14 M FCFA',
+        rangeUSD: '$16.5k – $23k',
+        note: 'Ou sets individuels importés (table + chaise) : 28 M – 44 M FCFA ($46k – $73k).',
+      },
+      {
+        label: '23 tableaux blancs/verts + 23 bureaux profs, chaises & armoires',
+        rangeXOF: '4,5 M – 7 M FCFA',
+        rangeUSD: '$7.5k – $11.5k',
+        note: 'Équipement complet pour les 23 salles de classe.',
+      },
+      {
+        label: 'Administration, Salle des profs & Bibliothèque (bureaux, rayons, IT)',
+        rangeXOF: '6 M – 10 M FCFA',
+        rangeUSD: '$10k – $16.5k',
+        note: 'Accueil, direction, rayonnages bibliothèque et postes informatiques administratifs.',
+      },
+      {
+        label: 'Équipements Salle de Sport (paniers, filets, tapis, bancs)',
+        rangeXOF: '3 M – 6 M FCFA',
+        rangeUSD: '$5k – $10k',
+        note: 'Le revêtement de sol sportif est déjà inclus dans Hybride Mali ; ici : agrès et matériel.',
+      },
+      {
+        label: 'Option : Labo Informatique / Sciences (20–30 postes)',
+        rangeXOF: '+6 M – 15 M FCFA',
+        rangeUSD: '+$10k – $25k',
+        note: 'Poste facultatif selon le programme pédagogique visé.',
+      },
+    ],
+  },
+
   comparisonMatrix: [
     {
       criterion: 'Coût total estimé (3 420 m²)',
@@ -514,6 +576,12 @@ export const COST_DATA = {
       maliHybrid: 'Facile (REZ+R1 d\'abord possible)',
       maliConcrete: 'Très facile (étage par étage)',
       chinaPrefab: 'Difficile (lot structure commandé d\'un bloc)',
+    },
+    {
+      criterion: 'Mobilier (tables, tableaux, admin)',
+      maliHybrid: 'Hors budget (+$40k–$61k local)',
+      maliConcrete: 'Hors budget (+$40k–$61k local)',
+      chinaPrefab: 'Hors Standard · Inclus en Clé-en-Main ($1.72M)',
     },
   ],
 

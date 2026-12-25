@@ -871,6 +871,88 @@ body,
   font-weight: 400;
 }
 
+/* Furniture (FF&E) Badges & Breakdown Card */
+.tier-ffe-row {
+  margin-top: 6px;
+}
+
+.ffe-pill {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.ffe-pill.excluded {
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.ffe-pill.included {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.45);
+}
+
+.ffe-card {
+  border-left: 3px solid var(--accent-gold);
+}
+
+.ffe-included-card {
+  border-left-color: #22c55e;
+}
+
+.ffe-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.ffe-note {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  margin-bottom: 10px;
+}
+
+.ffe-summary-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 10px;
+}
+
+.ffe-sum-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.ffe-sum-val {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.ffe-sum-val.highlight {
+  color: #fde68a;
+}
+
+@media (max-width: 680px) {
+  .ffe-summary-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Interactive Loan Simulator */
 .preset-row {
   display: flex;
